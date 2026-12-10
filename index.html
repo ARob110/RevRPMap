@@ -130,7 +130,7 @@ body.ro .brushhint{display:none}
 <aside class="side">
   <div class="sec">
     <h1>Situation Map</h1>
-    <p class="sub">Paint territory, draw zones, pin locations. Everything carries lore.</p>
+    <p class="sub">Paint territory, draw zones, pin locations. Write lore!</p>
     <div class="status" id="status"><span class="dot" style="background:var(--mute)"></span><span>Connecting…</span></div>
   </div>
   <div class="sec" id="auth"></div>
@@ -375,7 +375,7 @@ function renderDos(){
   box.innerHTML=`<div class="kind">${esc(s.kind)}</div>
     ${named?`<label for="dn">Name</label><input id="dn" value="${esc(d.name||"")}" maxlength="80" placeholder="${s.type==="pin"?"e.g. Fort Bastion":"e.g. The Dead Belt"}">`:`<div class="title">${esc(s.label)}</div>`}
     <label for="dc">Category</label><select id="dc">${opts}</select>
-    <label for="dl">Lore</label><textarea id="dl" maxlength="6000" placeholder="History, who holds it, what happened here, rumours…">${esc(d.lore||"")}</textarea>
+    <label for="dl">Lore</label><textarea id="dl" maxlength="6000" placeholder="History, rumors, legends, facts, tidbits…">${esc(d.lore||"")}</textarea>
     <div class="saved" id="sv"></div>
     <div class="row">${named?`<button class="btn danger" id="ddel">Delete ${s.type}</button>`:""}<button class="btn" id="dclose">Close</button></div>`;
   const save=()=>{const cur=selData()||{};const v={...cur,cat:$("#dc").value||null,lore:$("#dl").value};if(named)v.name=$("#dn").value.trim();
