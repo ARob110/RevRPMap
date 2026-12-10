@@ -67,5 +67,5 @@ Then open http://localhost:8000.
 | Z | Zone: click corners, then Enter or double-click to close |
 | P | Pin |
 | E | Erase |
-| Space + drag | Pan while using another tool |
+| Right-drag or Space + drag | Pan with any tool (plain drag also pans with Select, Pin and Zone) |
 | Ctrl/Cmd + Z | Undo |
