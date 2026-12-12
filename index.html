@@ -29,9 +29,6 @@ button{cursor:pointer}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100vh;height:100dvh}
 .stage{position:relative;overflow:hidden;background:var(--bg)}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none}
-#map path{vector-effect:non-scaling-stroke}
-#map.moving .cl text{display:none}
-#map.moving{shape-rendering:optimizeSpeed}
 .top{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
 .top>*{pointer-events:auto}
 .bar{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 4px 18px #0003}
@@ -189,7 +186,7 @@ const proj=d3.geoEqualEarth().fitExtent([[6,6],[W-6,H-6]],{type:"Sphere"});
 const OLD=d3.geoAlbersUsa().scale(1300).translate([487.5,305]); /* the previous US-only map's coordinates, for migrating old pins and zones */
 const svg=d3.select("#map").attr("viewBox",`0 0 ${W} ${H}`);
 const root=svg.append("g");
-const gSea=root.append("path"), gCountries=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gNB=root.append("path"), gZones=root.append("g"), gDraft=root.append("g"), gEdit=root.append("g"), gCities=root.append("g"), gPins=root.append("g");
+const gSea=root.append("path"), gLo=root.append("g"), gCountries=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gNB=root.append("path"), gZones=root.append("g"), gDraft=root.append("g"), gEdit=root.append("g"), gCities=root.append("g"), gPins=root.append("g");
 const path=d3.geoPath(proj);
 let stateName={}, stF=[], coF=[], ntF=[], usBox=null;
 const catOf=id=>S.cats.find(c=>c.id===id);
@@ -310,18 +307,19 @@ async function fetchJSON(url,total,onBytes){
   return JSON.parse(new TextDecoder().decode(concat(chunks)));
 }
 async function loadMap(){
-  const total=756420+842143; let got=0; const tick=n=>{got+=n;$("#load").textContent=`Loading map… ${Math.min(99,Math.round(got/total*100))}%`};
-  const [world,us]=await Promise.all([fetchJSON("world.json",756420,tick),fetchJSON("us.json",842143,tick)]);
+  const total=756420+842143+107761; let got=0; const tick=n=>{got+=n;$("#load").textContent=`Loading map… ${Math.min(99,Math.round(got/total*100))}%`};
+  const [world,us,lo]=await Promise.all([fetchJSON("world.json",756420,tick),fetchJSON("us.json",842143,tick),fetchJSON("world-lo.json",107761,tick)]);
+  const loF=topojson.feature(lo,lo.objects.countries).features;
   ntF=topojson.feature(world,world.objects.countries).features;
   stF=topojson.feature(us,us.objects.states).features; coF=topojson.feature(us,us.objects.counties).features;
   stF.forEach(f=>stateName[f.id]=f.properties.name);
-  gSea.datum({type:"Sphere"}).attr("d",path).attr("fill","var(--sea)").attr("stroke","var(--sline)").attr("stroke-width",.8);
-  gCountries.selectAll("path").data(ntF).join("path").attr("d",path).attr("class","rg").each(function(d){d.key="n-"+(d.id||d.properties.name);d.label=d.properties.name;d.kind="Country"});
+  gSea.datum({type:"Sphere"}).attr("d",path).attr("fill","var(--sea)").attr("stroke","var(--sline)").attr("stroke-width",.6);
+  const tagC=function(d){d.key="n-"+(d.id||d.properties.name);d.label=d.properties.name;d.kind="Country"};
+  gCountries.attr("stroke","var(--nline)").selectAll("path").data(ntF).join("path").attr("d",path).attr("class","rg").each(tagC);
+  gLo.attr("stroke","var(--nline)").selectAll("path").data(loF).join("path").attr("d",path).attr("class","rg").each(tagC);
   gStates.selectAll("path").data(stF).join("path").attr("d",path).attr("class","rg").each(function(d){d.key="s-"+d.id;d.label=d.properties.name;d.kind="State"});
-  gCounties.selectAll("path").data(coF).join("path").attr("d",path).attr("class","rg").each(function(d){d.key="c-"+d.id;d.label=`${d.properties.name}, ${stateName[d.id.slice(0,2)]||""}`;d.kind="County"});
-  gCB.datum(topojson.mesh(us,us.objects.counties,(a,b)=>a!==b&&a.id.slice(0,2)===b.id.slice(0,2))).attr("d",path).attr("fill","none").attr("stroke","var(--line)").attr("stroke-width",.5).attr("pointer-events","none");
-  gSB.datum(topojson.mesh(us,us.objects.states,(a,b)=>a!==b)).attr("d",path).attr("fill","none").attr("stroke","var(--sline)").attr("stroke-width",.7).attr("pointer-events","none");
-  gNB.datum(topojson.mesh(world,world.objects.countries)).attr("d",path).attr("fill","none").attr("stroke","var(--nline)").attr("stroke-width",.8).attr("pointer-events","none");
+  gCounties.attr("stroke","var(--line)").selectAll("path").data(coF).join("path").attr("d",path).attr("class","rg").each(function(d){d.key="c-"+d.id;d.label=`${d.properties.name}, ${stateName[d.id.slice(0,2)]||""}`;d.kind="County"});
+  gSB.datum(topojson.mesh(us,us.objects.states,(a,b)=>a!==b)).attr("d",path).attr("fill","none").attr("stroke","var(--sline)").attr("pointer-events","none");
   const l48=stF.filter(f=>!["02","15","72","78","60","66","69"].includes(f.id));
   usBox=path.bounds({type:"FeatureCollection",features:l48});
   $("#load").remove(); renderAll();
@@ -331,24 +329,33 @@ function concat(cs){const n=cs.reduce((a,c)=>a+c.length,0),o=new Uint8Array(n);l
 const regionFill=d=>{const r=S.regions[d.key];return (r&&colorOf(r.cat))||"var(--land)"};
 const regionFillUS=d=>{const r=S.regions[d.key];return (r&&colorOf(r.cat))||"none"};
 function renderRegions(){
-  const sel=S.sel, k=S.k, hi=d=>sel&&sel.key===d.key;
-  gCountries.selectAll("path").attr("fill",regionFill).attr("pointer-events",S.gran==="countries"?"all":"none");
+  const sel=S.sel, hi=d=>sel&&sel.key===d.key, pe=S.gran==="countries";
+  for(const g of [gLo,gCountries])g.selectAll("path").attr("fill",regionFill).attr("pointer-events",pe?"all":"none");
   gStates.selectAll("path").attr("fill",regionFillUS).attr("fill-opacity",.85).attr("pointer-events",S.gran==="states"?"all":"none");
   gCounties.selectAll("path").attr("fill",regionFillUS).attr("fill-opacity",.92).attr("pointer-events",S.gran==="counties"?"all":"none");
+  for(const g of [gLo,gCountries,gStates,gCounties]){g.selectAll("path.hl").classed("hl",false).attr("stroke",null).attr("stroke-width",null);g.selectAll("path").filter(hi).classed("hl",true).attr("stroke","var(--ink)").raise()}
   renderMeshes();
-  for(const g of [gCountries,gStates,gCounties]){g.selectAll("path").attr("stroke",d=>hi(d)?"var(--ink)":null).attr("stroke-width",d=>hi(d)?2:null);g.selectAll("path").filter(hi).raise()}
 }
-/* the only zoom-dependent bits of the base map: which border layers show */
-function renderMeshes(){const k=S.k;
+/* Zoom-dependent styling, applied when a zoom or pan stops (not on every frame).
+   Stroke widths go on each layer's <g> and are inherited, so this touches a handful of elements, not thousands. */
+const LO_UNTIL=2.5;
+function renderMeshes(){const k=S.k, lo=k<LO_UNTIL;
   const anyC=Object.keys(S.regions).some(x=>x.startsWith("c-")&&S.regions[x].cat), anyS=Object.keys(S.regions).some(x=>x.startsWith("s-")&&S.regions[x].cat);
-  gCounties.style("display",S.gran==="counties"||anyC?null:"none"); gStates.style("display",S.gran==="states"||anyS?null:"none");gSB.attr("opacity",S.gran!=="countries"||k>3?1:.5);gCB.style("display",S.gran==="counties"||k>14?null:"none")}
+  gLo.style("display",lo?null:"none").attr("stroke-width",.7/k);
+  gCountries.style("display",lo?"none":null).attr("stroke-width",.7/k);
+  gStates.style("display",S.gran==="states"||anyS?null:"none");
+  gCounties.style("display",S.gran==="counties"||anyC?null:"none").attr("stroke-width",.35/k).attr("stroke-opacity",S.gran==="counties"||k>14?1:0);
+  gSB.attr("stroke-width",.5/k).attr("opacity",S.gran!=="countries"||k>3?1:.5);
+  for(const g of [gLo,gCountries,gStates,gCounties])g.selectAll("path.hl").attr("stroke-width",2/k);
+  gZones.selectAll("path").attr("stroke-width",d=>(S.sel&&S.sel.key===d.key?2.6:1.3)/k).attr("stroke-dasharray",d=>S.sel&&S.sel.key===d.key?null:`${5/k} ${2.5/k}`);
+}
 function zoneList(){return Object.entries(S.zones).filter(([,v])=>!v.cat||!S.hidden.has(v.cat)).map(([id,v])=>({id,v,key:"z-"+id,kind:"Zone",label:v.name||"Unnamed zone"}))}
 function renderZones(){
   const off=S.tool==="paint"||S.tool==="zone"||S.tool==="pin"||S.tool==="draw";
   gZones.selectAll("path").data(zoneList().filter(d=>zoneGeo(d.v)),d=>d.id).join("path").attr("class","zn")
     .attr("d",d=>path(zoneGeo(d.v))).attr("fill",d=>colorOf(d.v.cat)||"#888").attr("fill-opacity",.4)
-    .attr("stroke",d=>colorOf(d.v.cat)||"#888").attr("stroke-width",d=>S.sel&&S.sel.key===d.key?2.6:1.3)
-    .attr("stroke-dasharray",d=>S.sel&&S.sel.key===d.key?null:"5 2.5").attr("pointer-events",off?"none":"visiblePainted");
+    .attr("stroke",d=>colorOf(d.v.cat)||"#888").attr("pointer-events",off?"none":"visiblePainted");
+  if(stF.length)renderMeshes();
   renderEdit();
 }
 /* vertex handles for reshaping the selected zone */
@@ -372,7 +379,7 @@ function renderPins(){
 const CITY_DOT=[8,3,0], CITY_LBL=[14,6,2.2];
 function renderCities(){
   const k=S.k, c=S.showCities?CITIES.filter(([,, ,t])=>k>CITY_DOT[t]).map(([n,la,lo,t])=>{const p=xy(lo,la);return p&&{n,t,x:p[0],y:p[1]}}).filter(Boolean):[];
-  const g=gCities.selectAll("g").data(c,d=>d.n).join(en=>{const g=en.append("g").attr("class","cl");g.append("circle");g.append("text").attr("x",4).attr("y",3);return g});
+  const g=gCities.selectAll("g").data(c,d=>d.n).join(en=>{const g=en.append("g");g.append("circle");g.append("text").attr("x",4).attr("y",3);return g});
   g.attr("transform",d=>`translate(${d.x},${d.y}) scale(${1/k})`).attr("pointer-events","none");
   g.select("circle").attr("r",d=>d.t?2.2:1.6).attr("fill","var(--ink)").attr("opacity",.75);
   g.select("text").text(d=>d.n).attr("font-size",10).attr("fill","var(--mute)").attr("stroke","var(--bg)").attr("stroke-width",2.5).attr("paint-order","stroke").attr("opacity",d=>k>CITY_LBL[d.t]?1:0);
@@ -380,7 +387,7 @@ function renderCities(){
 function renderDraft(){
   gDraft.selectAll("*").remove(); if(!draft||!draft.length)return;
   const col=colorOf(S.cur)||"#888", pts=draft.map(c=>xy(c[0],c[1])).filter(Boolean), k=S.k;
-  gDraft.append("path").attr("d","M"+pts.map(p=>p.join(",")).join("L")).attr("fill",col).attr("fill-opacity",.2).attr("stroke",col).attr("stroke-width",2);
+  gDraft.append("path").attr("d","M"+pts.map(p=>p.join(",")).join("L")).attr("fill",col).attr("fill-opacity",.2).attr("stroke",col).attr("stroke-width",2/k);
   if(S.tool==="zone")gDraft.selectAll("circle").data(pts).join("circle").attr("cx",d=>d[0]).attr("cy",d=>d[1]).attr("r",4/k).attr("fill",(d,i)=>i?col:"#fff").attr("stroke",col).attr("stroke-width",1.5/k);
 }
 function renderAll(){ if(!stF.length){renderCats();return} renderRegions();renderZones();renderPins();renderCities();renderDraft();renderCats();renderDos() }
@@ -468,9 +475,8 @@ let space=false;
 const onHandle=e=>e.target&&e.target.classList&&(e.target.classList.contains("vh")||e.target.classList.contains("vm"));
 const zoom=d3.zoom().scaleExtent([1,150]).translateExtent([[-W*.25,-H*.25],[W*1.25,H*1.25]])
   .filter(e=>!onHandle(e)&&(e.type==="wheel"||(e.touches&&e.touches.length>1)||e.button===1||e.button===2||(!e.button&&(space||S.tool==="select"||S.tool==="pin"||S.tool==="zone"))))
-  .on("start",()=>svg.classed("moving",true))
   .on("zoom",e=>{root.attr("transform",e.transform);const k=e.transform.k;if(Math.abs(k-S.k)/S.k>.01){S.k=k;if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;renderScaled()})}})
-  .on("end",()=>{svg.classed("moving",false);renderScaled();renderMeshes()});
+  .on("end",()=>{renderScaled();renderMeshes()});
 let zRaf=0;
 function renderScaled(){renderPins();renderCities();renderEdit();renderDraft()}
 svg.call(zoom).on("dblclick.zoom",null).on("contextmenu",e=>e.preventDefault());
