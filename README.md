@@ -1,6 +1,6 @@
 # Lore Map: World (live edition)
 
-An interactive world map for worldbuilding. Paint countries, US states and US counties by faction or status, draw and reshape custom zones, and drop pins. Every country, state, county, zone and pin can hold its own lore.
+An interactive world map for worldbuilding. Paint countries, US states and US counties by faction or status, draw and reshape custom zones, and drop pins. Every country, state, county, zone and pin are customizable.
 
 Anyone with the link can view the map without an account. Editors sign in with an emailed link, and their changes show up live for everyone who has the map open. Data is stored in Supabase.
 
