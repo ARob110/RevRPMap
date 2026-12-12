@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lore Map: United States</title>
+<title>Lore Map: World</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
    PICTURE: the map itself, full bleed, owning the screen.
    COLOUR and TYPE: deep slate ground, muted land, category colours carry all the meaning; Barlow Condensed + Barlow.
    LAYOUT: toolbar over map top-left, legend + dossier panel at right; stacks below 820px. */
-:root{color-scheme:light dark;--bg:light-dark(#dfe4e1,#111518);--panel:light-dark(#f6f8f7,#1a1f23);--land:light-dark(#fbfcfb,#262c31);--line:light-dark(#b9c2bf,#3a4249);--sline:light-dark(#7d8a86,#6c7780);--ink:light-dark(#17201d,#e4e9ec);--mute:light-dark(#5b6763,#97a2a9);--acc:light-dark(#b2361f,#ff6a4d);--soft:light-dark(#e9edeb,#22282d)}
+:root{color-scheme:light dark;--bg:light-dark(#dfe4e1,#111518);--panel:light-dark(#f6f8f7,#1a1f23);--land:light-dark(#fbfcfb,#262c31);--line:light-dark(#b9c2bf,#3a4249);--sline:light-dark(#7d8a86,#6c7780);--ink:light-dark(#17201d,#e4e9ec);--mute:light-dark(#5b6763,#97a2a9);--acc:light-dark(#b2361f,#ff6a4d);--soft:light-dark(#e9edeb,#22282d);--sea:light-dark(#c9d6d6,#0c1215);--nline:light-dark(#8a9692,#59636b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -52,18 +52,20 @@ button{cursor:pointer}
 <div class="app">
 <main class="stage" id="stage">
   <div class="load" id="load">Loading map…</div>
-  <svg id="map" aria-label="Map of the United States"></svg>
+  <svg id="map" aria-label="World map"></svg>
   <div class="top">
     <div class="bar" role="toolbar" aria-label="Tools" id="tools">
       <button data-t="select" aria-pressed="true" title="Look and edit (V) — drag to pan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-3 6z"/></svg><span class="lbl">Select</span></button>
       <button data-t="paint" aria-pressed="false" title="Paint regions (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-5 2-5 5 0 1-1 3-2 3 4 1 8 0 8-4"/></svg><span class="lbl">Paint</span></button>
+      <button data-t="draw" aria-pressed="false" title="Draw a shape freehand (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 6 2 9-4s5-7 9-5"/><path d="M5 21c4-1 10-1 14 0"/></svg><span class="lbl">Draw</span></button>
       <button data-t="zone" aria-pressed="false" title="Draw a zone (Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l7-4 9 6-3 11-11-2z"/></svg><span class="lbl">Zone</span></button>
       <button data-t="pin" aria-pressed="false" title="Drop a pin (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lbl">Pin</span></button>
       <button data-t="erase" aria-pressed="false" title="Erase (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20h12M5 15l9-9 5 5-8 8H8z"/></svg><span class="lbl">Erase</span></button>
     </div>
     <div class="bar" role="group" aria-label="Paint by">
-      <button data-g="states" aria-pressed="true">States</button>
-      <button data-g="counties" aria-pressed="false">Counties</button>
+      <button data-g="countries" aria-pressed="true">Countries</button>
+      <button data-g="states" aria-pressed="false">US states</button>
+      <button data-g="counties" aria-pressed="false">US counties</button>
     </div>
     <div class="bar" role="group">
       <button id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="lbl">Undo</span></button>
@@ -72,7 +74,7 @@ button{cursor:pointer}
     <div class="find"><input id="find" list="cityList" placeholder="Find a city…" aria-label="Find a city"><datalist id="cityList"></datalist></div>
   </div>
   <div class="hint" id="hint">Drag to pan, scroll to zoom. Click anything to read or write its lore.</div>
-  <div class="zoom bar"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Reset view" style="font-size:13px">Fit</button></div>
+  <div class="zoom bar"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zus" aria-label="Zoom to the US" style="font-size:13px">US</button><button id="zfit" aria-label="Show the whole world" style="font-size:13px">World</button></div>
   <div class="tip" id="tip"></div>
 </main>
 
@@ -113,6 +115,7 @@ button{cursor:pointer}
 body.ro [data-t]:not([data-t=select]),body.ro #undo,body.ro #addCat,body.ro .cat .del,body.ro #impJ,body.ro .bar[aria-label="Paint by"]{display:none}
 body.ro .cat input{pointer-events:none}
 body.ro .brushhint{display:none}
+body.ro #kmlWrap{display:none}
 .modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:20;padding:16px}
 .modal.open{display:grid}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;gap:10px}
@@ -130,7 +133,7 @@ body.ro .brushhint{display:none}
 <aside class="side">
   <div class="sec">
     <h1>Situation Map</h1>
-    <p class="sub">Paint territory, draw zones, pin locations. Write lore!</p>
+    <p class="sub">Paint countries and states, draw zones, pin locations. Everything carries lore.</p>
     <div class="status" id="status"><span class="dot" style="background:var(--mute)"></span><span>Connecting…</span></div>
   </div>
   <div class="sec" id="auth"></div>
@@ -152,6 +155,7 @@ body.ro .brushhint{display:none}
   <div class="box">
     <h2 id="mt">Export / import</h2>
     <p>Download or copy a backup of the whole map. Editors can also paste a saved map here and press Import — it replaces everything on the map for everyone.</p>
+    <div id="kmlWrap" class="row" style="margin:0;align-items:center"><label class="btn" for="kmlFile" style="display:inline-flex;align-items:center;cursor:pointer">Import Google My Maps (.kml)</label><input id="kmlFile" type="file" accept=".kml,application/vnd.google-earth.kml+xml" style="position:absolute;width:1px;height:1px;opacity:0"><span class="sub" style="margin:0">Adds its shapes and pins to the map.</span></div>
     <textarea id="json" spellcheck="false"></textarea>
     <div class="row" style="margin:0"><button class="btn" id="dlJ">Download backup</button><button class="btn" id="copyJ">Copy</button><button class="btn" id="impJ">Import</button><button class="btn" id="closeM">Close</button><span class="saved" id="mmsg"></span></div>
   </div>
@@ -172,20 +176,35 @@ window.LORE_CONFIG={url:"https://ldfkievmgcofetjdoobw.supabase.co",key:"sb_publi
 <script>
 {
 const DEF=[["overrun","Overrun","#7a1626"],["infected","Infected","#d9452b"],["quarantine","Quarantine","#e8a33d"],["safe","Safe zone","#3f9a5a"],["military","Military","#3d6fb0"],["raiders","Raiders","#7b4fa0"],["unknown","Unknown","#7d8288"]];
-const CITIES=[["New York",40.71,-74.01,1],["Los Angeles",34.05,-118.24,1],["Chicago",41.88,-87.63,1],["Houston",29.76,-95.37,1],["Phoenix",33.45,-112.07,1],["Philadelphia",39.95,-75.17,1],["San Antonio",29.42,-98.49,1],["San Diego",32.72,-117.16,1],["Dallas",32.78,-96.8,1],["Austin",30.27,-97.74,1],["Jacksonville",30.33,-81.66,1],["Columbus",39.96,-83,1],["Charlotte",35.23,-80.84,1],["Indianapolis",39.77,-86.16,1],["San Francisco",37.77,-122.42,1],["Seattle",47.61,-122.33,1],["Denver",39.74,-104.99,1],["Washington DC",38.9,-77.04,1],["Nashville",36.16,-86.78,1],["Oklahoma City",35.47,-97.52,1],["Boston",42.36,-71.06,1],["El Paso",31.76,-106.49,1],["Portland",45.52,-122.68,1],["Las Vegas",36.17,-115.14,1],["Detroit",42.33,-83.05,1],["Memphis",35.15,-90.05,1],["Louisville",38.25,-85.76,1],["Baltimore",39.29,-76.61,1],["Milwaukee",43.04,-87.91,1],["Albuquerque",35.08,-106.65,1],["Kansas City",39.1,-94.58,1],["Atlanta",33.75,-84.39,1],["Miami",25.76,-80.19,1],["Orlando",28.54,-81.38,1],["Tampa",27.95,-82.46,1],["Minneapolis",44.98,-93.27,1],["New Orleans",29.95,-90.07,1],["Cleveland",41.5,-81.69,1],["Pittsburgh",40.44,-80,1],["St. Louis",38.63,-90.2,1],["Cincinnati",39.1,-84.51,1],["Salt Lake City",40.76,-111.89,1],["Anchorage",61.22,-149.9,1],["Honolulu",21.31,-157.86,1],["Sacramento",38.58,-121.49,1],["Tucson",32.22,-110.97,1],["Omaha",41.26,-95.93,1],["Raleigh",35.78,-78.64,1],["Birmingham",33.52,-86.8,1],["Richmond",37.54,-77.44,1],["Buffalo",42.89,-78.88,1],["Boise",43.62,-116.2,1],["Spokane",47.66,-117.43,1],["Billings",45.78,-108.5,1],["Fargo",46.88,-96.79,1],["Little Rock",34.75,-92.29,1],["Des Moines",41.59,-93.62,1],["Wichita",37.69,-97.34,1],["Tulsa",36.15,-95.99,1],["Fort Worth",32.76,-97.33,1],["San Jose",37.34,-121.89,1],["Norfolk",36.85,-76.29,1],["St. Petersburg",27.77,-82.64,0],["Fort Lauderdale",26.12,-80.14,0],["Key West",24.56,-81.78,0],["Pensacola",30.42,-87.22,0],["Tallahassee",30.44,-84.28,0],["Gainesville",29.65,-82.32,0],["Fort Myers",26.64,-81.87,0],["Daytona Beach",29.21,-81.02,0],["Savannah",32.08,-81.09,0],["Augusta GA",33.47,-81.97,0],["Charleston SC",32.78,-79.93,0],["Columbia SC",34,-81.03,0],["Myrtle Beach",33.69,-78.89,0],["Wilmington NC",34.23,-77.94,0],["Greensboro",36.07,-79.79,0],["Asheville",35.6,-82.55,0],["Knoxville",35.96,-83.92,0],["Chattanooga",35.05,-85.31,0],["Lexington",38.04,-84.5,0],["Frankfort",38.2,-84.87,0],["Fort Knox",37.89,-85.96,0],["Toledo",41.65,-83.54,0],["Dayton",39.76,-84.19,0],["Akron",41.08,-81.52,0],["Virginia Beach",36.85,-75.98,0],["Roanoke",37.27,-79.94,0],["Charleston WV",38.35,-81.63,0],["Newark",40.74,-74.17,0],["Atlantic City",39.36,-74.42,0],["Trenton",40.22,-74.76,0],["Harrisburg",40.27,-76.88,0],["Scranton",41.41,-75.66,0],["Erie",42.13,-80.09,0],["Annapolis",38.98,-76.49,0],["Dover",39.16,-75.52,0],["Rochester",43.16,-77.61,0],["Syracuse",43.05,-76.15,0],["Albany",42.65,-73.76,0],["Hartford",41.76,-72.68,0],["New Haven",41.31,-72.92,0],["Providence",41.82,-71.41,0],["Concord",43.21,-71.54,0],["Montpelier",44.26,-72.58,0],["Burlington",44.48,-73.21,0],["Augusta ME",44.31,-69.78,0],["Portland ME",43.66,-70.26,0],["Bangor",44.8,-68.77,0],["Lansing",42.73,-84.56,0],["Grand Rapids",42.96,-85.67,0],["Flint",43.01,-83.69,0],["Green Bay",44.51,-88.01,0],["Madison",43.07,-89.4,0],["Duluth",46.79,-92.1,0],["Saint Paul",44.95,-93.09,0],["Rochester MN",44.02,-92.47,0],["Springfield IL",39.8,-89.64,0],["Peoria",40.69,-89.59,0],["Evansville",37.97,-87.57,0],["Fort Wayne",41.08,-85.14,0],["South Bend",41.68,-86.25,0],["Cedar Rapids",41.98,-91.67,0],["Sioux Falls",43.55,-96.73,0],["Pierre",44.37,-100.35,0],["Rapid City",44.08,-103.23,0],["Bismarck",46.81,-100.78,0],["Lincoln",40.81,-96.7,0],["Topeka",39.05,-95.68,0],["Springfield MO",37.21,-93.29,0],["Jefferson City",38.58,-92.17,0],["Jackson",32.3,-90.18,0],["Gulfport",30.37,-89.09,0],["Mobile",30.69,-88.04,0],["Montgomery",32.38,-86.3,0],["Huntsville",34.73,-86.59,0],["Baton Rouge",30.45,-91.15,0],["Shreveport",32.53,-93.75,0],["Lafayette",30.22,-92.02,0],["Fayetteville AR",36.06,-94.16,0],["Galveston",29.3,-94.8,0],["Corpus Christi",27.8,-97.4,0],["Brownsville",25.9,-97.5,0],["Laredo",27.53,-99.48,0],["Lubbock",33.58,-101.86,0],["Amarillo",35.22,-101.83,0],["Midland",32,-102.08,0],["Waco",31.55,-97.15,0],["Santa Fe",35.69,-105.94,0],["Las Cruces",32.31,-106.78,0],["Flagstaff",35.2,-111.65,0],["Yuma",32.69,-114.63,0],["Reno",39.53,-119.81,0],["Carson City",39.16,-119.77,0],["Colorado Springs",38.83,-104.82,0],["Grand Junction",39.06,-108.55,0],["Cheyenne",41.14,-104.82,0],["Casper",42.87,-106.31,0],["Helena",46.59,-112.04,0],["Missoula",46.87,-113.99,0],["Great Falls",47.5,-111.3,0],["Idaho Falls",43.49,-112.03,0],["Ogden",41.22,-111.97,0],["St. George",37.1,-113.58,0],["Fresno",36.74,-119.79,0],["Bakersfield",35.37,-119.02,0],["Redding",40.59,-122.39,0],["Eureka",40.8,-124.16,0],["Santa Barbara",34.42,-119.7,0],["Palm Springs",33.83,-116.55,0],["Oakland",37.8,-122.27,0],["Salem",44.94,-123.04,0],["Eugene",44.05,-123.09,0],["Medford",42.33,-122.87,0],["Bend",44.06,-121.31,0],["Tacoma",47.25,-122.44,0],["Olympia",47.04,-122.9,0],["Yakima",46.6,-120.51,0],["Fairbanks",64.84,-147.72,0],["Juneau",58.3,-134.42,0],["Hilo",19.72,-155.09,0]];
+const CITIES=[["London",51.51,-0.13,2],["Paris",48.86,2.35,2],["Berlin",52.52,13.4,2],["Madrid",40.42,-3.7,2],["Rome",41.9,12.5,2],["Moscow",55.76,37.62,2],["Kyiv",50.45,30.52,2],["Istanbul",41.01,28.98,2],["Cairo",30.04,31.24,2],["Lagos",6.52,3.38,2],["Nairobi",-1.29,36.82,2],["Johannesburg",-26.2,28.05,2],["Cape Town",-33.92,18.42,2],["Kinshasa",-4.44,15.27,2],["Addis Ababa",9.03,38.74,2],["Riyadh",24.71,46.68,2],["Tehran",35.69,51.39,2],["Dubai",25.2,55.27,2],["Karachi",24.86,67,2],["Delhi",28.61,77.21,2],["Mumbai",19.08,72.88,2],["Dhaka",23.81,90.41,2],["Beijing",39.9,116.41,2],["Shanghai",31.23,121.47,2],["Hong Kong",22.32,114.17,2],["Tokyo",35.68,139.69,2],["Seoul",37.57,126.98,2],["Manila",14.6,120.98,2],["Bangkok",13.76,100.5,2],["Jakarta",-6.21,106.85,2],["Singapore",1.35,103.82,2],["Sydney",-33.87,151.21,2],["Melbourne",-37.81,144.96,2],["Perth",-31.95,115.86,2],["Auckland",-36.85,174.76,2],["Mexico City",19.43,-99.13,2],["Monterrey",25.69,-100.32,2],["Tijuana",32.51,-117.04,2],["Havana",23.11,-82.37,2],["Panama City",8.98,-79.52,2],["Bogotá",4.71,-74.07,2],["Lima",-12.05,-77.04,2],["Santiago",-33.45,-70.67,2],["Buenos Aires",-34.6,-58.38,2],["São Paulo",-23.55,-46.63,2],["Rio de Janeiro",-22.91,-43.17,2],["Caracas",10.48,-66.9,2],["Toronto",43.65,-79.38,2],["Montreal",45.5,-73.57,2],["Vancouver",49.28,-123.12,2],["Calgary",51.05,-114.07,2],["Ottawa",45.42,-75.7,2],["Reykjavik",64.15,-21.94,2],["Stockholm",59.33,18.07,2],["Warsaw",52.23,21.01,2],["Athens",37.98,23.73,2],["Baghdad",33.31,44.36,2],["Kabul",34.56,69.21,2],["Almaty",43.24,76.89,2],["Ulaanbaatar",47.89,106.91,2],["Vladivostok",43.12,131.89,2],["New York",40.71,-74.01,2],["Los Angeles",34.05,-118.24,2],["Chicago",41.88,-87.63,2],["Houston",29.76,-95.37,2],["Phoenix",33.45,-112.07,1],["Philadelphia",39.95,-75.17,1],["San Antonio",29.42,-98.49,1],["San Diego",32.72,-117.16,1],["Dallas",32.78,-96.8,1],["Austin",30.27,-97.74,1],["Jacksonville",30.33,-81.66,1],["Columbus",39.96,-83,1],["Charlotte",35.23,-80.84,1],["Indianapolis",39.77,-86.16,1],["San Francisco",37.77,-122.42,1],["Seattle",47.61,-122.33,2],["Denver",39.74,-104.99,2],["Washington DC",38.9,-77.04,2],["Nashville",36.16,-86.78,1],["Oklahoma City",35.47,-97.52,1],["Boston",42.36,-71.06,1],["El Paso",31.76,-106.49,1],["Portland",45.52,-122.68,1],["Las Vegas",36.17,-115.14,1],["Detroit",42.33,-83.05,1],["Memphis",35.15,-90.05,1],["Louisville",38.25,-85.76,1],["Baltimore",39.29,-76.61,1],["Milwaukee",43.04,-87.91,1],["Albuquerque",35.08,-106.65,1],["Kansas City",39.1,-94.58,1],["Atlanta",33.75,-84.39,1],["Miami",25.76,-80.19,2],["Orlando",28.54,-81.38,1],["Tampa",27.95,-82.46,1],["Minneapolis",44.98,-93.27,1],["New Orleans",29.95,-90.07,1],["Cleveland",41.5,-81.69,1],["Pittsburgh",40.44,-80,1],["St. Louis",38.63,-90.2,1],["Cincinnati",39.1,-84.51,1],["Salt Lake City",40.76,-111.89,2],["Anchorage",61.22,-149.9,2],["Honolulu",21.31,-157.86,2],["Sacramento",38.58,-121.49,1],["Tucson",32.22,-110.97,1],["Omaha",41.26,-95.93,1],["Raleigh",35.78,-78.64,1],["Birmingham",33.52,-86.8,1],["Richmond",37.54,-77.44,1],["Buffalo",42.89,-78.88,1],["Boise",43.62,-116.2,1],["Spokane",47.66,-117.43,1],["Billings",45.78,-108.5,1],["Fargo",46.88,-96.79,1],["Little Rock",34.75,-92.29,1],["Des Moines",41.59,-93.62,1],["Wichita",37.69,-97.34,1],["Tulsa",36.15,-95.99,1],["Fort Worth",32.76,-97.33,1],["San Jose",37.34,-121.89,1],["Norfolk",36.85,-76.29,1],["St. Petersburg",27.77,-82.64,0],["Fort Lauderdale",26.12,-80.14,0],["Key West",24.56,-81.78,0],["Pensacola",30.42,-87.22,0],["Tallahassee",30.44,-84.28,0],["Gainesville",29.65,-82.32,0],["Fort Myers",26.64,-81.87,0],["Daytona Beach",29.21,-81.02,0],["Savannah",32.08,-81.09,0],["Augusta GA",33.47,-81.97,0],["Charleston SC",32.78,-79.93,0],["Columbia SC",34,-81.03,0],["Myrtle Beach",33.69,-78.89,0],["Wilmington NC",34.23,-77.94,0],["Greensboro",36.07,-79.79,0],["Asheville",35.6,-82.55,0],["Knoxville",35.96,-83.92,0],["Chattanooga",35.05,-85.31,0],["Lexington",38.04,-84.5,0],["Frankfort",38.2,-84.87,0],["Fort Knox",37.89,-85.96,0],["Toledo",41.65,-83.54,0],["Dayton",39.76,-84.19,0],["Akron",41.08,-81.52,0],["Virginia Beach",36.85,-75.98,0],["Roanoke",37.27,-79.94,0],["Charleston WV",38.35,-81.63,0],["Newark",40.74,-74.17,0],["Atlantic City",39.36,-74.42,0],["Trenton",40.22,-74.76,0],["Harrisburg",40.27,-76.88,0],["Scranton",41.41,-75.66,0],["Erie",42.13,-80.09,0],["Annapolis",38.98,-76.49,0],["Dover",39.16,-75.52,0],["Rochester",43.16,-77.61,0],["Syracuse",43.05,-76.15,0],["Albany",42.65,-73.76,0],["Hartford",41.76,-72.68,0],["New Haven",41.31,-72.92,0],["Providence",41.82,-71.41,0],["Concord",43.21,-71.54,0],["Montpelier",44.26,-72.58,0],["Burlington",44.48,-73.21,0],["Augusta ME",44.31,-69.78,0],["Portland ME",43.66,-70.26,0],["Bangor",44.8,-68.77,0],["Lansing",42.73,-84.56,0],["Grand Rapids",42.96,-85.67,0],["Flint",43.01,-83.69,0],["Green Bay",44.51,-88.01,0],["Madison",43.07,-89.4,0],["Duluth",46.79,-92.1,0],["Saint Paul",44.95,-93.09,0],["Rochester MN",44.02,-92.47,0],["Springfield IL",39.8,-89.64,0],["Peoria",40.69,-89.59,0],["Evansville",37.97,-87.57,0],["Fort Wayne",41.08,-85.14,0],["South Bend",41.68,-86.25,0],["Cedar Rapids",41.98,-91.67,0],["Sioux Falls",43.55,-96.73,0],["Pierre",44.37,-100.35,0],["Rapid City",44.08,-103.23,0],["Bismarck",46.81,-100.78,0],["Lincoln",40.81,-96.7,0],["Topeka",39.05,-95.68,0],["Springfield MO",37.21,-93.29,0],["Jefferson City",38.58,-92.17,0],["Jackson",32.3,-90.18,0],["Gulfport",30.37,-89.09,0],["Mobile",30.69,-88.04,0],["Montgomery",32.38,-86.3,0],["Huntsville",34.73,-86.59,0],["Baton Rouge",30.45,-91.15,0],["Shreveport",32.53,-93.75,0],["Lafayette",30.22,-92.02,0],["Fayetteville AR",36.06,-94.16,0],["Galveston",29.3,-94.8,0],["Corpus Christi",27.8,-97.4,0],["Brownsville",25.9,-97.5,0],["Laredo",27.53,-99.48,0],["Lubbock",33.58,-101.86,0],["Amarillo",35.22,-101.83,0],["Midland",32,-102.08,0],["Waco",31.55,-97.15,0],["Santa Fe",35.69,-105.94,0],["Las Cruces",32.31,-106.78,0],["Flagstaff",35.2,-111.65,0],["Yuma",32.69,-114.63,0],["Reno",39.53,-119.81,0],["Carson City",39.16,-119.77,0],["Colorado Springs",38.83,-104.82,0],["Grand Junction",39.06,-108.55,0],["Cheyenne",41.14,-104.82,0],["Casper",42.87,-106.31,0],["Helena",46.59,-112.04,0],["Missoula",46.87,-113.99,0],["Great Falls",47.5,-111.3,0],["Idaho Falls",43.49,-112.03,0],["Ogden",41.22,-111.97,0],["St. George",37.1,-113.58,0],["Fresno",36.74,-119.79,0],["Bakersfield",35.37,-119.02,0],["Redding",40.59,-122.39,0],["Eureka",40.8,-124.16,0],["Santa Barbara",34.42,-119.7,0],["Palm Springs",33.83,-116.55,0],["Oakland",37.8,-122.27,0],["Salem",44.94,-123.04,0],["Eugene",44.05,-123.09,0],["Medford",42.33,-122.87,0],["Bend",44.06,-121.31,0],["Tacoma",47.25,-122.44,0],["Olympia",47.04,-122.9,0],["Yakima",46.6,-120.51,0],["Fairbanks",64.84,-147.72,0],["Juneau",58.3,-134.42,0],["Hilo",19.72,-155.09,0]];
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S={cats:DEF.map(([id,name,color])=>({id,name,color})),regions:{},zones:{},pins:{},hidden:new Set(),tool:"select",gran:"states",cur:"infected",sel:null,showCities:true,k:1};
+const S={cats:DEF.map(([id,name,color])=>({id,name,color})),regions:{},zones:{},pins:{},hidden:new Set(),tool:"select",gran:"countries",cur:"infected",sel:null,showCities:true,k:1};
 const undo=[]; let draft=null, painting=false, stroke=null;
 
-const proj=d3.geoAlbersUsa().scale(1300).translate([487.5,305]);
-const svg=d3.select("#map").attr("viewBox","0 0 975 610");
+const W=1000,H=520;
+const proj=d3.geoEqualEarth().fitExtent([[6,6],[W-6,H-6]],{type:"Sphere"});
+const OLD=d3.geoAlbersUsa().scale(1300).translate([487.5,305]); /* the previous US-only map's coordinates, for migrating old pins and zones */
+const svg=d3.select("#map").attr("viewBox",`0 0 ${W} ${H}`);
 const root=svg.append("g");
-const gLand=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gZones=root.append("g"), gDraft=root.append("g"), gCities=root.append("g"), gPins=root.append("g");
-const path=d3.geoPath();
-let stateName={}, stF=[], coF=[];
+const gSea=root.append("path"), gCountries=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gNB=root.append("path"), gZones=root.append("g"), gDraft=root.append("g"), gEdit=root.append("g"), gCities=root.append("g"), gPins=root.append("g");
+const path=d3.geoPath(proj);
+let stateName={}, stF=[], coF=[], ntF=[], usBox=null;
 const catOf=id=>S.cats.find(c=>c.id===id);
 const colorOf=id=>{const c=catOf(id);return c&&!S.hidden.has(id)?c.color:null};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r4=v=>Math.round(v*1e4)/1e4;
+/* d3 draws spherical polygons by winding order: a ring wound the "wrong" way fills the whole globe except the shape. */
+function fixRing(ring){
+  let r=ring.filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[r4(+p[0]),r4(+p[1])]);
+  if(r.length>1&&r[0][0]===r[r.length-1][0]&&r[0][1]===r[r.length-1][1])r=r.slice(0,-1);
+  if(r.length<3)return null;
+  if(d3.geoArea({type:"Polygon",coordinates:[[...r,r[0]]]})>2*Math.PI)r.reverse();
+  return r;
+}
+const geoCache=new WeakMap();
+function zoneGeo(v){let g=geoCache.get(v);if(!g){const r=fixRing(v.coords||[]);g=r?{type:"Polygon",coordinates:[[...r,r[0]]]}:null;geoCache.set(v,g)}return g}
+const xy=(lon,lat)=>proj([lon,lat]);
+const ll=p=>{const q=proj.invert(p);return q&&[r4(q[0]),r4(q[1])]};
 
 /* ---------- storage ---------- */
 function setStatus(kind,txt){const c={live:"#3f9a5a",local:"#e8a33d",connecting:"var(--mute)",err:"#d9452b"}[kind];$("#status").innerHTML=`<span class="dot" style="background:${c}"></span><span>${esc(txt)}</span>`}
@@ -220,7 +239,14 @@ function doUndo(){
   for(const o of ops.reverse()){ if(o.cats){S.cats=o.cats;putCats(false)} else put(o.col,o.id,o.prev,false) }
   renderAll();
 }
+const migrated=new Set();
+function migrate(col,data){
+  if(col==="pins"&&data.x!=null&&data.lon==null){const q=OLD.invert([data.x,data.y]);if(q){const {x,y,...r}=data;return {...r,lon:r4(q[0]),lat:r4(q[1])}}}
+  if(col==="zones"&&Array.isArray(data.pts)&&!data.coords){const c=data.pts.map(p=>OLD.invert(p)).filter(Boolean).map(q=>[r4(q[0]),r4(q[1])]);const {pts,...r}=data;return {...r,coords:fixRing(c)||c}}
+  return null;
+}
 function applyRow(col,id,data){
+  if(data&&(col==="pins"||col==="zones")){const m=migrate(col,data);if(m){data=m;migrated.add(rowKey(col,id))}}
   if(col==="meta"){if(id==="legend"&&data&&Array.isArray(data.cats)&&data.cats.length)S.cats=data.cats.map(c=>({...c}));return}
   if(!S[col])return; if(data)S[col][id]={...data};else delete S[col][id];
 }
@@ -232,6 +258,7 @@ async function connect(){
   sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;if((u&&u.id)!==(user&&user.id)){user=u;checkEditor()}});
   const {data:{session}}=await sb.auth.getSession(); user=session?session.user:null;
   await loadAll(); await checkEditor();
+  if(canEdit&&migrated.size){for(const k of migrated){const [col,id]=k.split("\u0001");if(S[col][id])queue(col,id,S[col][id])}migrated.clear()}
   sb.channel("map").on("postgres_changes",{event:"*",schema:"public",table:"map_items"},pl=>{
     const row=pl.eventType==="DELETE"?pl.old:pl.new; if(!row||!row.col)return;
     const k=rowKey(row.col,row.id); if(pend.has(k)||(recent.get(k)||0)>Date.now()-4000)return;
@@ -253,7 +280,7 @@ async function checkEditor(){
   canEdit=false;
   if(user){const {data,error}=await sb.rpc("is_editor");canEdit=!error&&data===true}
   document.body.classList.toggle("ro",!canEdit);if(!canEdit)$("#hint").textContent="Drag to pan, scroll to zoom. Click anything to read its lore.";
-  if(!canEdit&&S.tool!=="select")setTool("select");
+  setTool(canEdit?S.tool:"select");
   authStatus();renderAuth();renderAll();
 }
 function authStatus(){
@@ -272,59 +299,84 @@ function renderAuth(){
   $("#out").onclick=async()=>{await sb.auth.signOut();user=null;checkEditor()};
 }
 /* ---------- map ---------- */
+async function fetchJSON(url,total,onBytes){
+  const res=await fetch(url); if(!res.ok)throw new Error(url+" "+res.status);
+  if(!(res.body&&res.body.getReader))return res.json();
+  const rd=res.body.getReader(); let chunks=[];
+  for(;;){const {done,value}=await rd.read(); if(done)break; chunks.push(value); onBytes(value.length)}
+  return JSON.parse(new TextDecoder().decode(concat(chunks)));
+}
 async function loadMap(){
-  const res=await fetch("us.json"); if(!res.ok)throw new Error("map "+res.status); let us;
-  if(res.body&&res.body.getReader){const total=795405, rd=res.body.getReader(); let got=0, chunks=[];
-    for(;;){const {done,value}=await rd.read(); if(done)break; chunks.push(value); got+=value.length; $("#load").textContent=`Loading map… ${Math.min(99,Math.round(got/total*100))}%`}
-    us=JSON.parse(new TextDecoder().decode(concat(chunks)));
-  }else us=await res.json();
+  const total=756420+842143; let got=0; const tick=n=>{got+=n;$("#load").textContent=`Loading map… ${Math.min(99,Math.round(got/total*100))}%`};
+  const [world,us]=await Promise.all([fetchJSON("world.json",756420,tick),fetchJSON("us.json",842143,tick)]);
+  ntF=topojson.feature(world,world.objects.countries).features;
   stF=topojson.feature(us,us.objects.states).features; coF=topojson.feature(us,us.objects.counties).features;
   stF.forEach(f=>stateName[f.id]=f.properties.name);
-  gLand.append("path").datum(topojson.feature(us,us.objects.nation)).attr("d",path).attr("fill","var(--land)").attr("stroke","var(--sline)").attr("stroke-width",1);
+  gSea.datum({type:"Sphere"}).attr("d",path).attr("fill","var(--sea)").attr("stroke","var(--sline)").attr("stroke-width",.6);
+  gCountries.selectAll("path").data(ntF).join("path").attr("d",path).attr("class","rg").each(function(d){d.key="n-"+(d.id||d.properties.name);d.label=d.properties.name;d.kind="Country"});
   gStates.selectAll("path").data(stF).join("path").attr("d",path).attr("class","rg").each(function(d){d.key="s-"+d.id;d.label=d.properties.name;d.kind="State"});
   gCounties.selectAll("path").data(coF).join("path").attr("d",path).attr("class","rg").each(function(d){d.key="c-"+d.id;d.label=`${d.properties.name}, ${stateName[d.id.slice(0,2)]||""}`;d.kind="County"});
   gCB.datum(topojson.mesh(us,us.objects.counties,(a,b)=>a!==b&&a.id.slice(0,2)===b.id.slice(0,2))).attr("d",path).attr("fill","none").attr("stroke","var(--line)").attr("pointer-events","none");
   gSB.datum(topojson.mesh(us,us.objects.states,(a,b)=>a!==b)).attr("d",path).attr("fill","none").attr("stroke","var(--sline)").attr("pointer-events","none");
+  gNB.datum(topojson.mesh(world,world.objects.countries)).attr("d",path).attr("fill","none").attr("stroke","var(--nline)").attr("pointer-events","none");
+  const l48=stF.filter(f=>!["02","15","72","78","60","66","69"].includes(f.id));
+  usBox=path.bounds({type:"FeatureCollection",features:l48});
   $("#load").remove(); renderAll();
 }
 function concat(cs){const n=cs.reduce((a,c)=>a+c.length,0),o=new Uint8Array(n);let i=0;for(const c of cs){o.set(c,i);i+=c.length}return o}
 
-function regionFill(d){const r=S.regions[d.key];const c=r&&colorOf(r.cat);return c||(d.kind==="State"?"transparent":"transparent")}
+const regionFill=d=>{const r=S.regions[d.key];return (r&&colorOf(r.cat))||"var(--land)"};
+const regionFillUS=d=>{const r=S.regions[d.key];return (r&&colorOf(r.cat))||"transparent"};
 function renderRegions(){
-  gStates.selectAll("path").attr("fill",regionFill).attr("fill-opacity",.82).attr("pointer-events",S.gran==="states"?"all":"none");
-  gCounties.selectAll("path").attr("fill",regionFill).attr("fill-opacity",.9).attr("pointer-events",S.gran==="counties"?"all":"none");
-  gCB.attr("stroke-width",.45/S.k).attr("opacity",S.gran==="counties"||S.k>2.5?1:.35);
-  gSB.attr("stroke-width",1.3/Math.pow(S.k,.85));
-  const sel=S.sel;
-  gStates.selectAll("path").attr("stroke",d=>sel&&sel.key===d.key?"var(--ink)":null).attr("stroke-width",2/S.k);
-  gCounties.selectAll("path").attr("stroke",d=>sel&&sel.key===d.key?"var(--ink)":null).attr("stroke-width",2/S.k);
-  gStates.selectAll("path").filter(d=>sel&&sel.key===d.key).raise(); gCounties.selectAll("path").filter(d=>sel&&sel.key===d.key).raise();
+  const sel=S.sel, k=S.k, hi=d=>sel&&sel.key===d.key;
+  gCountries.selectAll("path").attr("fill",regionFill).attr("pointer-events",S.gran==="countries"?"all":"none");
+  gStates.selectAll("path").attr("fill",regionFillUS).attr("fill-opacity",.85).attr("pointer-events",S.gran==="states"?"all":"none");
+  gCounties.selectAll("path").attr("fill",regionFillUS).attr("fill-opacity",.92).attr("pointer-events",S.gran==="counties"?"all":"none");
+  gNB.attr("stroke-width",.7/Math.pow(k,.9));
+  gSB.attr("stroke-width",.45/Math.pow(k,.9)).attr("opacity",S.gran!=="countries"||k>3?1:.5);
+  gCB.attr("stroke-width",.3/k).attr("opacity",S.gran==="counties"||k>14?1:0);
+  for(const g of [gCountries,gStates,gCounties]){g.selectAll("path").attr("stroke",d=>hi(d)?"var(--ink)":null).attr("stroke-width",2/k);g.selectAll("path").filter(hi).raise()}
 }
+function zoneList(){return Object.entries(S.zones).filter(([,v])=>!v.cat||!S.hidden.has(v.cat)).map(([id,v])=>({id,v,key:"z-"+id,kind:"Zone",label:v.name||"Unnamed zone"}))}
 function renderZones(){
-  const z=Object.entries(S.zones).filter(([,v])=>!v.cat||!S.hidden.has(v.cat)).map(([id,v])=>({id,...v,key:"z-"+id,kind:"Zone",label:v.name||"Unnamed zone"}));
-  gZones.selectAll("path").data(z,d=>d.id).join("path").attr("d",d=>"M"+d.pts.map(p=>p.join(",")).join("L")+"Z")
-    .attr("fill",d=>colorOf(d.cat)||"#888").attr("fill-opacity",.38).attr("stroke",d=>colorOf(d.cat)||"#888").attr("stroke-width",d=>(S.sel&&S.sel.key===d.key?3:1.6)/S.k).attr("stroke-dasharray",d=>`${6/S.k} ${3/S.k}`).attr("class","zn").attr("pointer-events",S.tool==="paint"||S.tool==="zone"||S.tool==="pin"?"none":"visiblePainted");
+  const k=S.k, off=S.tool==="paint"||S.tool==="zone"||S.tool==="pin"||S.tool==="draw";
+  gZones.selectAll("path").data(zoneList().filter(d=>zoneGeo(d.v)),d=>d.id).join("path").attr("class","zn")
+    .attr("d",d=>path(zoneGeo(d.v))).attr("fill",d=>colorOf(d.v.cat)||"#888").attr("fill-opacity",.4)
+    .attr("stroke",d=>colorOf(d.v.cat)||"#888").attr("stroke-width",d=>(S.sel&&S.sel.key===d.key?2.6:1.2)/k)
+    .attr("stroke-dasharray",d=>S.sel&&S.sel.key===d.key?null:`${5/k} ${2.5/k}`).attr("pointer-events",off?"none":"visiblePainted");
+  renderEdit();
+}
+/* vertex handles for reshaping the selected zone */
+function renderEdit(){
+  const s=S.sel, v=s&&s.type==="zone"&&S.zones[s.id];
+  if(!canEdit||!v||!v.coords||S.tool!=="select"){gEdit.selectAll("*").remove();return}
+  const pts=v.coords.map(c=>xy(c[0],c[1])), k=S.k, col=colorOf(v.cat)||"#888";
+  const mids=pts.map((p,i)=>{const q=pts[(i+1)%pts.length];return p&&q?{i,x:(p[0]+q[0])/2,y:(p[1]+q[1])/2}:null}).filter(Boolean);
+  gEdit.selectAll("circle.vm").data(mids).join("circle").attr("class","vm").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",3.2/k).attr("fill",col).attr("stroke","#fff").attr("stroke-width",1/k).style("cursor","copy");
+  gEdit.selectAll("circle.vh").data(pts.map((p,i)=>p&&{i,x:p[0],y:p[1]}).filter(Boolean)).join("circle").attr("class","vh").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",4.5/k).attr("fill","#fff").attr("stroke",col).attr("stroke-width",1.8/k).style("cursor","move");
 }
 function renderPins(){
-  const p=Object.entries(S.pins).filter(([,v])=>!v.cat||!S.hidden.has(v.cat)).map(([id,v])=>({id,...v,key:"p-"+id,kind:"Pin",label:v.name||"Unnamed pin"}));
+  const p=Object.entries(S.pins).filter(([,v])=>(!v.cat||!S.hidden.has(v.cat))&&v.lon!=null).map(([id,v])=>({id,...v,key:"p-"+id,kind:"Pin",label:v.name||"Unnamed pin",pt:xy(v.lon,v.lat)})).filter(d=>d.pt);
   const s=1/S.k;
   const g=gPins.selectAll("g.pn").data(p,d=>d.id).join(en=>{const g=en.append("g").attr("class","pn");g.append("path").attr("d","M0 0C-2-5-7-8-7-13a7 7 0 0114 0C7-8 2-5 0 0z");g.append("circle").attr("cy",-13).attr("r",2.6).attr("fill","#fff");g.append("text").attr("x",10).attr("y",-10);return g});
-  g.attr("transform",d=>`translate(${d.x},${d.y}) scale(${s})`).style("cursor","pointer");
+  g.attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${s})`).style("cursor","pointer");
   g.select("path").attr("fill",d=>colorOf(d.cat)||"#888").attr("stroke",d=>S.sel&&S.sel.key===d.key?"var(--ink)":"#0008").attr("stroke-width",d=>S.sel&&S.sel.key===d.key?2.5:1);
   g.select("text").text(d=>d.name||"").attr("font-size",12).attr("font-weight",600).attr("fill","var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",3).attr("paint-order","stroke").attr("pointer-events","none");
 }
+/* city tiers: 2 world cities, 1 major US, 0 smaller US */
+const CITY_DOT=[8,3,0], CITY_LBL=[14,6,2.2];
 function renderCities(){
-  const c=S.showCities?CITIES.map(([n,la,lo,t])=>{const p=proj([lo,la]);return p&&{n,t,x:p[0],y:p[1]}}).filter(Boolean):[];
-  const g=gCities.selectAll("g").data(c,d=>d.n).join(en=>{const g=en.append("g");g.append("circle").attr("r",2);g.append("text").attr("x",4).attr("y",3);return g});
-  g.attr("transform",d=>`translate(${d.x},${d.y}) scale(${1/S.k})`).attr("pointer-events","none");
-  g.select("circle").attr("r",d=>d.t?2.2:1.6).attr("fill","var(--ink)").attr("opacity",d=>d.t||S.k>2?.8:.35);
-  g.select("text").text(d=>d.n).attr("font-size",10).attr("fill","var(--mute)").attr("stroke","var(--bg)").attr("stroke-width",2.5).attr("paint-order","stroke").attr("opacity",d=>S.k>(d.t?1.5:3)?1:0);
+  const k=S.k, c=S.showCities?CITIES.filter(([,, ,t])=>k>CITY_DOT[t]).map(([n,la,lo,t])=>{const p=xy(lo,la);return p&&{n,t,x:p[0],y:p[1]}}).filter(Boolean):[];
+  const g=gCities.selectAll("g").data(c,d=>d.n).join(en=>{const g=en.append("g");g.append("circle");g.append("text").attr("x",4).attr("y",3);return g});
+  g.attr("transform",d=>`translate(${d.x},${d.y}) scale(${1/k})`).attr("pointer-events","none");
+  g.select("circle").attr("r",d=>d.t?2.2:1.6).attr("fill","var(--ink)").attr("opacity",.75);
+  g.select("text").text(d=>d.n).attr("font-size",10).attr("fill","var(--mute)").attr("stroke","var(--bg)").attr("stroke-width",2.5).attr("paint-order","stroke").attr("opacity",d=>k>CITY_LBL[d.t]?1:0);
 }
 function renderDraft(){
   gDraft.selectAll("*").remove(); if(!draft||!draft.length)return;
-  const col=colorOf(S.cur)||"#888";
-  gDraft.append("path").attr("d","M"+draft.map(p=>p.join(",")).join("L")).attr("fill",col).attr("fill-opacity",.2).attr("stroke",col).attr("stroke-width",2/S.k);
-  gDraft.selectAll("circle").data(draft).join("circle").attr("cx",d=>d[0]).attr("cy",d=>d[1]).attr("r",(i=>4/S.k)()).attr("fill",(d,i)=>i?col:"#fff").attr("stroke",col).attr("stroke-width",1.5/S.k);
+  const col=colorOf(S.cur)||"#888", pts=draft.map(c=>xy(c[0],c[1])).filter(Boolean), k=S.k;
+  gDraft.append("path").attr("d","M"+pts.map(p=>p.join(",")).join("L")).attr("fill",col).attr("fill-opacity",.2).attr("stroke",col).attr("stroke-width",2/k);
+  if(S.tool==="zone")gDraft.selectAll("circle").data(pts).join("circle").attr("cx",d=>d[0]).attr("cy",d=>d[1]).attr("r",4/k).attr("fill",(d,i)=>i?col:"#fff").attr("stroke",col).attr("stroke-width",1.5/k);
 }
 function renderAll(){ if(!stF.length){renderCats();return} renderRegions();renderZones();renderPins();renderCities();renderDraft();renderCats();renderDos() }
 
@@ -368,14 +420,14 @@ function renderDos(){
   if(s&&dosKey===s.key&&box.contains(ae)&&ae.matches("input,textarea"))return;
   dosKey=s?s.key:null;
   const d=selData();
-  if(!s||(s.type!=="region"&&!d)){S.sel=null;box.innerHTML=`<h2>Dossier</h2><div class="empty">Nothing selected. With the <b>Select</b> tool, click a state, county, zone or pin to read or write its lore.<ul><li><b>Paint</b>: pick a legend colour, then click or drag across states or counties.</li><li><b>Zone</b>: click points to outline any area; double-click or press Enter to close it.</li><li><b>Pin</b>: click to drop a location, then name it here.</li><li>Counties paint on top of states, so you can mark hotspots inside a territory.</li></ul></div>`;return}
+  if(!s||(s.type!=="region"&&!d)){S.sel=null;box.innerHTML=`<h2>Dossier</h2><div class="empty">Nothing selected. With the <b>Select</b> tool, click a country, state, county, zone or pin to read or write its lore.<ul><li><b>Paint</b>: pick a legend colour, choose Countries, US states or US counties, then click or drag.</li><li><b>Draw</b>: press and drag to outline any area freehand.</li><li><b>Zone</b>: click corners to outline an area; double-click or press Enter to close it.</li><li><b>Reshape</b>: select a zone, then drag its white corners. Drag a small dot to add a corner; double-click a corner to remove it.</li><li><b>Pin</b>: click to drop a location, then name it here.</li><li>US states paint over countries, and counties over states, so you can mark hotspots inside a territory.</li></ul></div>`;return}
   const opts=`<option value="">— None —</option>`+S.cats.map(c=>`<option value="${esc(c.id)}" ${d.cat===c.id?"selected":""}>${esc(c.name)}</option>`).join("");
   const named=s.type!=="region";
   if(!canEdit){const c=catOf(d.cat);box.innerHTML=`<div class="kind">${esc(s.kind)}</div><div class="title">${esc(named?(d.name||"Unnamed "+s.type):s.label)}</div>${c?`<p class="sub" style="display:flex;gap:6px;align-items:center"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</p>`:""}<p style="white-space:pre-wrap;margin:12px 0 0">${d.lore?esc(d.lore):'<span class="empty">No lore written yet.</span>'}</p><div class="row"><button class="btn" id="dclose">Close</button></div>`;$("#dclose").onclick=()=>{S.sel=null;renderAll()};return}
   box.innerHTML=`<div class="kind">${esc(s.kind)}</div>
     ${named?`<label for="dn">Name</label><input id="dn" value="${esc(d.name||"")}" maxlength="80" placeholder="${s.type==="pin"?"e.g. Fort Bastion":"e.g. The Dead Belt"}">`:`<div class="title">${esc(s.label)}</div>`}
     <label for="dc">Category</label><select id="dc">${opts}</select>
-    <label for="dl">Lore</label><textarea id="dl" maxlength="6000" placeholder="History, rumors, legends, facts, tidbits…">${esc(d.lore||"")}</textarea>
+    <label for="dl">Lore</label><textarea id="dl" maxlength="6000" placeholder="History, who holds it, what happened here, rumours…">${esc(d.lore||"")}</textarea>
     <div class="saved" id="sv"></div>
     <div class="row">${named?`<button class="btn danger" id="ddel">Delete ${s.type}</button>`:""}<button class="btn" id="dclose">Close</button></div>`;
   const save=()=>{const cur=selData()||{};const v={...cur,cat:$("#dc").value||null,lore:$("#dl").value};if(named)v.name=$("#dn").value.trim();
@@ -395,34 +447,75 @@ function select(d){
 }
 
 /* ---------- tools & interaction ---------- */
-const HINTS={select:"Drag to pan, scroll to zoom. Click anything to read or write its lore.",paint:"Click or drag to paint with the selected legend colour. Right-drag or Space+drag to pan.",zone:"Click to place corners, drag to pan. Double-click, Enter, or click the first point to close. Esc cancels.",pin:"Click to drop a pin, drag to pan. Name it in the dossier.",erase:"Click or drag to clear paint; click a zone or pin to delete it. Right-drag or Space+drag to pan."};
-function setTool(t){if(!canEdit&&t!=="select")t="select";S.tool=t;draft=t==="zone"?draft:null;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("#hint").textContent=HINTS[t];svg.style("cursor",t==="select"?"grab":"crosshair");renderDraft();renderZones()}
+const HINTS={select:"Drag to pan, scroll to zoom. Click anything to read or write its lore. Select a zone to reshape it.",
+  paint:"Click or drag to paint countries, states or counties. Right-drag or Space+drag to pan.",
+  draw:"Press and drag to draw a shape freehand. Right-drag or Space+drag to pan.",
+  zone:"Click to place corners, drag to pan. Double-click, Enter, or click the first point to close. Esc cancels.",
+  pin:"Click to drop a pin, drag to pan. Name it in the dossier.",
+  erase:"Click or drag to clear paint; click a zone or pin to delete it. Right-drag or Space+drag to pan."};
+function setTool(t){if(!canEdit&&t!=="select")t="select";S.tool=t;draft=t==="zone"?draft:null;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("#hint").textContent=canEdit?HINTS[t]:"Drag to pan, scroll to zoom. Click anything to read its lore.";svg.style("cursor",t==="select"?"grab":"crosshair");renderDraft();renderZones()}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.gran=b.dataset.g;document.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderRegions()});
 $("#undo").onclick=doUndo;
 $("#cityBtn").onclick=e=>{S.showCities=!S.showCities;e.currentTarget.setAttribute("aria-pressed",S.showCities);renderCities()};
 
 let space=false;
-const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[-200,-200],[1175,810]])
-  .filter(e=>e.type==="wheel"||(e.touches&&e.touches.length>1)||e.button===1||e.button===2||(!e.button&&(space||S.tool==="select"||S.tool==="pin"||S.tool==="zone")))
-  .on("zoom",e=>{root.attr("transform",e.transform);const k=e.transform.k;if(Math.abs(k-S.k)>.01){S.k=k;renderRegions();renderZones();renderPins();renderCities();renderDraft()}});
+const onHandle=e=>e.target&&e.target.classList&&(e.target.classList.contains("vh")||e.target.classList.contains("vm"));
+const zoom=d3.zoom().scaleExtent([1,150]).translateExtent([[-W*.25,-H*.25],[W*1.25,H*1.25]])
+  .filter(e=>!onHandle(e)&&(e.type==="wheel"||(e.touches&&e.touches.length>1)||e.button===1||e.button===2||(!e.button&&(space||S.tool==="select"||S.tool==="pin"||S.tool==="zone"))))
+  .on("zoom",e=>{root.attr("transform",e.transform);const k=e.transform.k;if(Math.abs(k-S.k)/S.k>.02){S.k=k;renderRegions();renderZones();renderPins();renderCities();renderDraft()}});
 svg.call(zoom).on("dblclick.zoom",null).on("contextmenu",e=>e.preventDefault());
+const fitBox=(b,pad=.9)=>{const dx=b[1][0]-b[0][0],dy=b[1][1]-b[0][1],s=Math.min(150,pad/Math.max(dx/W,dy/H));return d3.zoomIdentity.translate(W/2,H/2).scale(s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2)};
 $("#zin").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.6);
 $("#zout").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.6);
 $("#zfit").onclick=()=>svg.transition().duration(350).call(zoom.transform,d3.zoomIdentity);
+$("#zus").onclick=()=>usBox&&svg.transition().duration(500).call(zoom.transform,fitBox(usBox));
 
 const pt=e=>d3.pointer(e,root.node());
 function hitAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return null;const g=el.closest&&el.closest("g.pn");return (g&&g.__data__)||el.__data__||null}
 function paintRegion(d){
-  if(!d||!d.key||(d.kind!=="State"&&d.kind!=="County"))return;
+  if(!d||!d.key||!["Country","State","County"].includes(d.kind))return;
   const cur=S.regions[d.key];
   if(S.tool==="erase"){if(!cur||!cur.cat)return;if(cur.lore)put("regions",d.key,{...cur,cat:null});else put("regions",d.key,null)}
   else{if(cur&&cur.cat===S.cur)return;put("regions",d.key,{...(cur||{}),name:d.label,cat:S.cur})}
   renderRegions();
 }
-function closeDraft(){if(draft&&draft.length>=3){const id=uid();put("zones",id,{pts:draft.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]),cat:S.cur,name:"",lore:""});draft=null;setTool("select");S.sel={type:"zone",id,key:"z-"+id,kind:"Zone"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30)}else{draft=null;renderDraft()}}
+function newZone(coords){
+  const r=fixRing(coords); if(!r){draft=null;renderDraft();return}
+  const id=uid();put("zones",id,{coords:r,cat:catOf(S.cur)?S.cur:null,name:"",lore:""});draft=null;setTool("select");
+  S.sel={type:"zone",id,key:"z-"+id,kind:"Zone"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30);
+}
+const closeDraft=()=>{if(draft&&draft.length>=3)newZone(draft);else{draft=null;renderDraft()}};
+
+/* reshaping: drag a white corner to move it, drag a small dot to add a corner, double-click a corner to remove it */
+let vdrag=null;
+gEdit.on("pointerdown",e=>{
+  const d=e.target.__data__; if(!d||e.button||!S.sel)return; e.stopPropagation();
+  const id=S.sel.id, orig=S.zones[id]; if(!orig)return;
+  const coords=orig.coords.map(c=>c.slice()); let i=d.i;
+  if(e.target.classList.contains("vm")){i=d.i+1;coords.splice(i,0,ll([d.x,d.y]))}
+  vdrag={id,orig,coords,i,moved:false}; e.target.setPointerCapture?.(e.pointerId);
+});
+window.addEventListener("pointermove",e=>{if(!vdrag)return;const q=ll(pt(e));if(!q)return;vdrag.coords[vdrag.i]=q;vdrag.moved=true;S.zones[vdrag.id]={...vdrag.orig,coords:vdrag.coords};renderZones()});
+window.addEventListener("pointerup",e=>{if(!vdrag)return;const v=vdrag;vdrag=null;S.zones[v.id]=v.orig;
+  if(v.moved||v.coords.length!==v.orig.coords.length){const r=fixRing(v.coords);if(r)put("zones",v.id,{...v.orig,coords:r})}renderZones()});
+gEdit.on("dblclick",e=>{const d=e.target.__data__;if(!d||!e.target.classList.contains("vh")||!S.sel)return;e.stopPropagation();
+  const z=S.zones[S.sel.id];if(!z||z.coords.length<=3)return;const c=z.coords.filter((_,j)=>j!==d.i);put("zones",S.sel.id,{...z,coords:c});renderZones()});
+
+let lasso=null, eatClick=false;
+/* Ramer–Douglas–Peucker: drop points closer than tol to the simplified line */
+function simplify(pts,tol){
+  if(pts.length<4)return pts; const keep=new Uint8Array(pts.length); keep[0]=keep[pts.length-1]=1; const st=[[0,pts.length-1]];
+  while(st.length){const [a,b]=st.pop();const [ax,ay]=pts[a],[bx,by]=pts[b],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1;let m=-1,md=0;
+    for(let i=a+1;i<b;i++){const d=Math.abs(dy*pts[i][0]-dx*pts[i][1]+bx*ay-by*ax)/L;if(d>md){md=d;m=i}}
+    if(md>tol){keep[m]=1;st.push([a,m],[m,b])}}
+  return pts.filter((_,i)=>keep[i]);
+}
+function simplifyLoop(pts,tol){let f=0,fd=0;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1]);if(d>fd){fd=d;f=i}});
+  if(f<2)return pts; return [...simplify(pts.slice(0,f+1),tol),...simplify(pts.slice(f),tol).slice(1)]}
 svg.on("pointerdown",e=>{
-  if(space||e.button)return; const d=hitAt(e);
+  if(space||e.button||onHandle(e))return; const d=hitAt(e);
+  if(S.tool==="draw"){lasso=[pt(e)];svg.node().setPointerCapture?.(e.pointerId);return}
   if(S.tool==="paint"||S.tool==="erase"){
     if(S.tool==="erase"&&d&&(d.kind==="Zone"||d.kind==="Pin")){put(d.kind==="Zone"?"zones":"pins",d.id,null);renderAll();return}
     if(S.tool==="paint"&&!catOf(S.cur))return;
@@ -430,9 +523,11 @@ svg.on("pointerdown",e=>{
   }
 });
 svg.on("pointermove",e=>{
+  if(lasso){const p=pt(e),l=lasso[lasso.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>3/S.k){lasso.push(p);draft=lasso.map(ll).filter(Boolean);renderDraft()}return}
   if(painting){paintRegion(hitAt(e));return}
+  if(vdrag)return;
   const d=hitAt(e), tip=$("#tip");
-  if(d&&d.key&&!painting&&S.tool!=="zone"){
+  if(d&&d.key&&S.tool!=="zone"&&S.tool!=="draw"){
     const v=d.kind==="Pin"?S.pins[d.id]:d.kind==="Zone"?S.zones[d.id]:S.regions[d.key];const c=v&&catOf(v.cat);
     tip.innerHTML=`<b>${esc(d.kind==="Pin"||d.kind==="Zone"?(v&&v.name)||"Unnamed "+d.kind.toLowerCase():d.label)}</b>${c?`<i><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</i>`:""}${v&&v.lore?`<p>${esc(v.lore)}</p>`:""}`;
     const r=$("#stage").getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;
@@ -440,12 +535,14 @@ svg.on("pointermove",e=>{
   }else tip.style.display="none";
 });
 svg.on("pointerleave",()=>$("#tip").style.display="none");
-window.addEventListener("pointerup",()=>{if(painting){painting=false;if(stroke&&stroke.length)undo.push({batch:stroke});stroke=null;renderCats()}});
+window.addEventListener("pointerup",()=>{
+  if(lasso){const l=lasso;lasso=null;eatClick=true;setTimeout(()=>eatClick=false,0);const c=l.length>=6?simplifyLoop(l,3.5/S.k).map(ll).filter(Boolean):[];if(c.length>=3)newZone(c);else{draft=null;renderDraft()}return}
+  if(painting){painting=false;if(stroke&&stroke.length)undo.push({batch:stroke});stroke=null;renderCats()}});
 svg.on("click",e=>{
-  if(space)return; const d=hitAt(e);
+  if(space||onHandle(e)||eatClick)return; const d=hitAt(e);
   if(S.tool==="select"){select(d&&d.key?d:null);return}
-  if(S.tool==="pin"){const [x,y]=pt(e);const id=uid();put("pins",id,{x:+x.toFixed(1),y:+y.toFixed(1),cat:catOf(S.cur)?S.cur:null,name:"",lore:""});setTool("select");S.sel={type:"pin",id,key:"p-"+id,kind:"Pin"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30);return}
-  if(S.tool==="zone"){const p=pt(e);draft=draft||[];if(draft.length>=3){const [fx,fy]=draft[0];if(Math.hypot(fx-p[0],fy-p[1])<8/S.k){closeDraft();return}}draft.push(p);renderDraft()}
+  if(S.tool==="pin"){const q=ll(pt(e));if(!q)return;const id=uid();put("pins",id,{lon:q[0],lat:q[1],cat:catOf(S.cur)?S.cur:null,name:"",lore:""});setTool("select");S.sel={type:"pin",id,key:"p-"+id,kind:"Pin"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30);return}
+  if(S.tool==="zone"){const p=pt(e),q=ll(p);if(!q)return;draft=draft||[];if(draft.length>=3){const f=xy(draft[0][0],draft[0][1]);if(f&&Math.hypot(f[0]-p[0],f[1]-p[1])<8/S.k){closeDraft();return}}draft.push(q);renderDraft()}
 });
 svg.on("dblclick",e=>{if(S.tool==="zone"){e.preventDefault();if(draft&&draft.length>3)draft.pop();closeDraft()}});
 window.addEventListener("keydown",e=>{
@@ -453,16 +550,68 @@ window.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();doUndo();return}
   if(typing)return;
   if(e.key===" "&&!space){space=true;svg.style("cursor","grab");e.preventDefault()}
-  if(e.key==="Escape"){draft=null;renderDraft();$("#modal").classList.remove("open");$("#confirm").classList.remove("open")}
+  if(e.key==="Escape"){draft=null;lasso=null;renderDraft();$("#modal").classList.remove("open");$("#confirm").classList.remove("open")}
   if(e.key==="Enter"&&S.tool==="zone")closeDraft();
-  const m={v:"select",b:"paint",z:"zone",p:"pin",e:"erase"}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m);
+  const m={v:"select",b:"paint",d:"draw",z:"zone",p:"pin",e:"erase"}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m);
 });
 window.addEventListener("keyup",e=>{if(e.key===" "){space=false;setTool(S.tool)}});
 
 /* city search */
 $("#cityList").innerHTML=CITIES.map(c=>`<option value="${esc(c[0])}">`).join("");
-$("#find").addEventListener("change",e=>{const c=CITIES.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(!c)return;const p=proj([c[2],c[1]]);if(!p)return;
-  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(487.5,305).scale(5).translate(-p[0],-p[1]));e.target.blur()});
+$("#find").addEventListener("change",e=>{const c=CITIES.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(!c)return;const p=xy(c[2],c[1]);if(!p)return;
+  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(c[3]===2?7:22).translate(-p[0],-p[1]));e.target.blur()});
+
+/* ---------- KML import (Google My Maps → Export to KML) ---------- */
+function abgr(s){s=(s||"").trim();return /^[0-9a-f]{8}$/i.test(s)?"#"+s.slice(6,8)+s.slice(4,6)+s.slice(2,4):null}
+function parseCoords(t){return (t||"").trim().split(/\s+/).map(s=>s.split(",").map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1])).map(a=>[r4(a[0]),r4(a[1])])}
+const kids=(el,tag)=>[...el.children].filter(c=>c.localName===tag);
+const first=(el,tag)=>el.getElementsByTagNameNS("*",tag)[0];
+function parseKML(text){
+  const doc=new DOMParser().parseFromString(text,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length||!first(doc,"kml"))throw new Error("That file isn't a KML map.");
+  const styles={};
+  for(const s of doc.getElementsByTagNameNS("*","Style")){const id=s.getAttribute("id");if(!id)continue;
+    const c=[["PolyStyle","color"],["LineStyle","color"],["IconStyle","color"]].map(([a,b])=>{const e=first(s,a);return e&&first(e,b)}).find(Boolean);
+    if(c)styles[id]=abgr(c.textContent)}
+  for(const m of doc.getElementsByTagNameNS("*","StyleMap")){const id=m.getAttribute("id");
+    const pair=[...m.getElementsByTagNameNS("*","Pair")].find(p=>first(p,"key")?.textContent.trim()==="normal");
+    const u=pair&&first(pair,"styleUrl")?.textContent.trim().replace(/^#/,"");if(id&&u&&styles[u])styles[id]=styles[u]}
+  const text2=h=>{const d=document.createElement("div");d.innerHTML=(h||"").replace(/<br\s*\/?>/gi,"\n");return d.textContent.trim()};
+  const items=[];
+  for(const pm of doc.getElementsByTagNameNS("*","Placemark")){
+    const folder=pm.parentElement&&pm.parentElement.localName==="Folder"?(first(pm.parentElement,"name")?.textContent.trim()||"Imported"):"Imported";
+    const nm=kids(pm,"name")[0]?.textContent.trim()||"";
+    const desc=text2(kids(pm,"description")[0]?.textContent);
+    const su=kids(pm,"styleUrl")[0]?.textContent.trim().replace(/^#/,"");
+    const color=(su&&styles[su])||(su&&(su.match(/-([0-9A-F]{6})-/i)||[])[1]&&"#"+su.match(/-([0-9A-F]{6})-/i)[1])||"#888888";
+    for(const pg of pm.getElementsByTagNameNS("*","Polygon")){const ob=first(pg,"outerBoundaryIs");const c=parseCoords(ob&&first(ob,"coordinates")?.textContent);const r=fixRing(c);if(r)items.push({type:"zone",folder,name:nm,lore:desc,color:color.toLowerCase(),coords:r})}
+    for(const p of pm.getElementsByTagNameNS("*","Point")){const c=parseCoords(first(p,"coordinates")?.textContent)[0];if(c)items.push({type:"pin",folder,name:nm,lore:desc,color:color.toLowerCase(),lon:c[0],lat:c[1]})}
+  }
+  /* one legend category per folder and colour; a colour used by a single named shape takes that shape's name */
+  const groups={};for(const it of items){(groups[it.folder+"|"+it.color]=groups[it.folder+"|"+it.color]||[]).push(it)}
+  const perFolder={};for(const k in groups){const f=k.split("|")[0];perFolder[f]=(perFolder[f]||0)+1}
+  const cats=[];let n=0;
+  for(const [k,list] of Object.entries(groups)){const [folder,color]=k.split("|");const names=[...new Set(list.map(i=>i.name).filter(Boolean))];
+    const name=perFolder[folder]===1?folder:names.length===1?names[0]:`${folder} ${++n}`;cats.push({key:k,name,color})}
+  return {items,cats};
+}
+let kmlParsed=null;
+$("#kmlFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f||!canEdit)return;
+  try{kmlParsed=parseKML(await f.text())}catch(err){$("#mmsg").textContent=err.message||"Couldn't read that file";return}
+  const z=kmlParsed.items.filter(i=>i.type==="zone").length, p=kmlParsed.items.length-z;
+  if(!z&&!p){$("#mmsg").textContent="No shapes or pins found in that file.";return}
+  ask(`Add ${z} shape${z===1?"":"s"} and ${p} pin${p===1?"":"s"} from “${f.name}”, with ${kmlParsed.cats.length} legend categor${kmlParsed.cats.length===1?"y":"ies"} (${kmlParsed.cats.map(c=>c.name).join(", ")})? Nothing already on the map is changed.`,()=>{
+    const {items,cats}=kmlParsed, map={};
+    undo.push({cats:JSON.parse(JSON.stringify(S.cats))});
+    for(const c of cats){const ex=S.cats.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(ex)map[c.key]=ex.id;else{const id="c"+uid();S.cats.push({id,name:c.name.slice(0,40),color:c.color});map[c.key]=id}}
+    putCats(false);
+    const ops=[];stroke=ops;
+    for(const it of items){const cat=map[it.folder+"|"+it.color]||null,id=uid();
+      if(it.type==="zone")put("zones",id,{coords:it.coords,cat,name:it.name,lore:it.lore});else put("pins",id,{lon:it.lon,lat:it.lat,cat,name:it.name,lore:it.lore})}
+    stroke=null;undo.push({batch:ops});$("#modal").classList.remove("open");renderAll();
+    svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity)});
+});
 
 /* confirm + export */
 $("#dlJ").onclick=()=>{const b=new Blob([JSON.stringify(JSON.parse($("#json").value||"{}"),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lore-backup.json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$("#mmsg").textContent="Downloaded"};
