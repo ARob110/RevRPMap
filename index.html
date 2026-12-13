@@ -61,6 +61,7 @@ button{cursor:pointer}
       <button data-t="zone" aria-pressed="false" title="Draw a zone (Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l7-4 9 6-3 11-11-2z"/></svg><span class="lbl">Zone</span></button>
       <button data-t="pin" aria-pressed="false" title="Drop a pin (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lbl">Pin</span></button>
       <button data-t="strike" aria-pressed="false" title="Nuclear strike (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span class="lbl">Strike</span></button>
+      <button data-t="text" aria-pressed="false" title="Text label (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span class="lbl">Text</span></button>
       <button data-t="erase" aria-pressed="false" title="Erase (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20h12M5 15l9-9 5 5-8 8H8z"/></svg><span class="lbl">Erase</span></button>
     </div>
     <div class="bar" role="group" aria-label="Paint by">
@@ -116,6 +117,21 @@ button{cursor:pointer}
 .rings li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
 .rings b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .btn.chip{height:34px;padding:0 10px;font-size:13px}
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.fold{display:grid;grid-template-columns:32px minmax(0,1fr) auto 36px 36px;align-items:center;gap:2px;border-radius:8px;min-height:40px}
+.fold:hover{background:var(--soft)}
+.fold .nm{font-weight:600;font-size:15px;border:0;background:none;padding:6px 4px;border-radius:5px;width:100%;text-align:left;cursor:pointer}
+.fold input.nm{cursor:text}.fold input.nm:focus{background:var(--bg)}
+.fold .n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;padding-right:4px}
+.fold .car svg{transition:transform .15s}.fold[aria-expanded=true] .car svg{transform:rotate(90deg)}
+.fold.hid .nm{opacity:.45}
+.items{list-style:none;margin:0 0 6px 30px;padding:0;display:grid;max-height:300px;overflow-y:auto}
+.items button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:6px 8px;border-radius:6px;font-size:14px;min-height:34px;color:var(--ink)}
+.items button:hover,.items button.on{background:var(--soft)}
+.items .ic{width:12px;height:12px;flex:none;border-radius:3px}
+.items .ty{margin-left:auto;font-size:12px;color:var(--mute)}
+.layers .empty{font-size:13px;color:var(--mute);padding:4px 2px}
+body.ro #addFolder,body.ro .fold .del{display:none}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;background:var(--bg)}
 .seg button{flex:1;min-height:36px;border:0;background:none;border-radius:6px;font-weight:600;font-size:13.5px;padding:4px 8px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
@@ -150,6 +166,10 @@ body.ro #kmlWrap{display:none}
     <h2>Legend <span class="sub brushhint" style="margin:0;font-family:Barlow;font-weight:500">click to use as brush</span></h2>
     <ul class="cats" id="cats"></ul>
     <button class="add" id="addCat">+ Add category</button>
+  </div>
+  <div class="sec" id="layersSec">
+    <h2>Layers <button class="ib" id="addFolder" title="New folder" aria-label="New folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M15 12v5M12.5 14.5h5"/></svg></button></h2>
+    <ul class="layers" id="layers"></ul>
   </div>
   <div class="sec dos" id="dos" style="flex:1"></div>
   <div class="sec">
@@ -187,7 +207,7 @@ window.LORE_CONFIG={url:"https://ldfkievmgcofetjdoobw.supabase.co",key:"sb_publi
 const DEF=[["overrun","Overrun","#7a1626"],["infected","Infected","#d9452b"],["quarantine","Quarantine","#e8a33d"],["safe","Safe zone","#3f9a5a"],["military","Military","#3d6fb0"],["raiders","Raiders","#7b4fa0"],["unknown","Unknown","#7d8288"]];
 const CITIES=[["Saint Petersburg",59.94,30.31,2],["Murmansk",68.97,33.08,1],["Petropavlovsk-Kamchatsky",53.02,158.65,1],["Novosibirsk",55.03,82.92,2],["Yekaterinburg",56.84,60.61,1],["Severomorsk",69.07,33.42,0],["Severodvinsk",64.56,39.83,0],["Arkhangelsk",64.54,40.54,1],["Vilyuchinsk",52.93,158.4,0],["Kaliningrad",54.71,20.51,1],["Nizhny Novgorod",56.33,44.0,1],["Kazan",55.8,49.11,1],["Samara",53.2,50.15,1],["Chelyabinsk",55.16,61.4,1],["Omsk",54.99,73.37,1],["Krasnoyarsk",56.01,92.89,1],["Irkutsk",52.29,104.28,1],["Khabarovsk",48.48,135.08,1],["Rostov-on-Don",47.23,39.72,1],["Volgograd",48.71,44.51,1],["Perm",58.01,56.25,1],["Ufa",54.74,55.97,1],["Engels",51.48,46.21,0],["Plesetsk",62.71,40.3,0],["London",51.51,-0.13,2],["Paris",48.86,2.35,2],["Berlin",52.52,13.4,2],["Madrid",40.42,-3.7,2],["Rome",41.9,12.5,2],["Moscow",55.76,37.62,2],["Kyiv",50.45,30.52,2],["Istanbul",41.01,28.98,2],["Cairo",30.04,31.24,2],["Lagos",6.52,3.38,2],["Nairobi",-1.29,36.82,2],["Johannesburg",-26.2,28.05,2],["Cape Town",-33.92,18.42,2],["Kinshasa",-4.44,15.27,2],["Addis Ababa",9.03,38.74,2],["Riyadh",24.71,46.68,2],["Tehran",35.69,51.39,2],["Dubai",25.2,55.27,2],["Karachi",24.86,67,2],["Delhi",28.61,77.21,2],["Mumbai",19.08,72.88,2],["Dhaka",23.81,90.41,2],["Beijing",39.9,116.41,2],["Shanghai",31.23,121.47,2],["Hong Kong",22.32,114.17,2],["Tokyo",35.68,139.69,2],["Seoul",37.57,126.98,2],["Manila",14.6,120.98,2],["Bangkok",13.76,100.5,2],["Jakarta",-6.21,106.85,2],["Singapore",1.35,103.82,2],["Sydney",-33.87,151.21,2],["Melbourne",-37.81,144.96,2],["Perth",-31.95,115.86,2],["Auckland",-36.85,174.76,2],["Mexico City",19.43,-99.13,2],["Monterrey",25.69,-100.32,2],["Tijuana",32.51,-117.04,2],["Havana",23.11,-82.37,2],["Panama City",8.98,-79.52,2],["Bogotá",4.71,-74.07,2],["Lima",-12.05,-77.04,2],["Santiago",-33.45,-70.67,2],["Buenos Aires",-34.6,-58.38,2],["São Paulo",-23.55,-46.63,2],["Rio de Janeiro",-22.91,-43.17,2],["Caracas",10.48,-66.9,2],["Toronto",43.65,-79.38,2],["Montreal",45.5,-73.57,2],["Vancouver",49.28,-123.12,2],["Calgary",51.05,-114.07,2],["Ottawa",45.42,-75.7,2],["Reykjavik",64.15,-21.94,2],["Stockholm",59.33,18.07,2],["Warsaw",52.23,21.01,2],["Athens",37.98,23.73,2],["Baghdad",33.31,44.36,2],["Kabul",34.56,69.21,2],["Almaty",43.24,76.89,2],["Ulaanbaatar",47.89,106.91,2],["Vladivostok",43.12,131.89,2],["New York",40.71,-74.01,2],["Los Angeles",34.05,-118.24,2],["Chicago",41.88,-87.63,2],["Houston",29.76,-95.37,2],["Phoenix",33.45,-112.07,1],["Philadelphia",39.95,-75.17,1],["San Antonio",29.42,-98.49,1],["San Diego",32.72,-117.16,1],["Dallas",32.78,-96.8,1],["Austin",30.27,-97.74,1],["Jacksonville",30.33,-81.66,1],["Columbus",39.96,-83,1],["Charlotte",35.23,-80.84,1],["Indianapolis",39.77,-86.16,1],["San Francisco",37.77,-122.42,1],["Seattle",47.61,-122.33,2],["Denver",39.74,-104.99,2],["Washington DC",38.9,-77.04,2],["Nashville",36.16,-86.78,1],["Oklahoma City",35.47,-97.52,1],["Boston",42.36,-71.06,1],["El Paso",31.76,-106.49,1],["Portland",45.52,-122.68,1],["Las Vegas",36.17,-115.14,1],["Detroit",42.33,-83.05,1],["Memphis",35.15,-90.05,1],["Louisville",38.25,-85.76,1],["Baltimore",39.29,-76.61,1],["Milwaukee",43.04,-87.91,1],["Albuquerque",35.08,-106.65,1],["Kansas City",39.1,-94.58,1],["Atlanta",33.75,-84.39,1],["Miami",25.76,-80.19,2],["Orlando",28.54,-81.38,1],["Tampa",27.95,-82.46,1],["Minneapolis",44.98,-93.27,1],["New Orleans",29.95,-90.07,1],["Cleveland",41.5,-81.69,1],["Pittsburgh",40.44,-80,1],["St. Louis",38.63,-90.2,1],["Cincinnati",39.1,-84.51,1],["Salt Lake City",40.76,-111.89,2],["Anchorage",61.22,-149.9,2],["Honolulu",21.31,-157.86,2],["Sacramento",38.58,-121.49,1],["Tucson",32.22,-110.97,1],["Omaha",41.26,-95.93,1],["Raleigh",35.78,-78.64,1],["Birmingham",33.52,-86.8,1],["Richmond",37.54,-77.44,1],["Buffalo",42.89,-78.88,1],["Boise",43.62,-116.2,1],["Spokane",47.66,-117.43,1],["Billings",45.78,-108.5,1],["Fargo",46.88,-96.79,1],["Little Rock",34.75,-92.29,1],["Des Moines",41.59,-93.62,1],["Wichita",37.69,-97.34,1],["Tulsa",36.15,-95.99,1],["Fort Worth",32.76,-97.33,1],["San Jose",37.34,-121.89,1],["Norfolk",36.85,-76.29,1],["St. Petersburg",27.77,-82.64,0],["Fort Lauderdale",26.12,-80.14,0],["Key West",24.56,-81.78,0],["Pensacola",30.42,-87.22,0],["Tallahassee",30.44,-84.28,0],["Gainesville",29.65,-82.32,0],["Fort Myers",26.64,-81.87,0],["Daytona Beach",29.21,-81.02,0],["Savannah",32.08,-81.09,0],["Augusta GA",33.47,-81.97,0],["Charleston SC",32.78,-79.93,0],["Columbia SC",34,-81.03,0],["Myrtle Beach",33.69,-78.89,0],["Wilmington NC",34.23,-77.94,0],["Greensboro",36.07,-79.79,0],["Asheville",35.6,-82.55,0],["Knoxville",35.96,-83.92,0],["Chattanooga",35.05,-85.31,0],["Lexington",38.04,-84.5,0],["Frankfort",38.2,-84.87,0],["Fort Knox",37.89,-85.96,0],["Toledo",41.65,-83.54,0],["Dayton",39.76,-84.19,0],["Akron",41.08,-81.52,0],["Virginia Beach",36.85,-75.98,0],["Roanoke",37.27,-79.94,0],["Charleston WV",38.35,-81.63,0],["Newark",40.74,-74.17,0],["Atlantic City",39.36,-74.42,0],["Trenton",40.22,-74.76,0],["Harrisburg",40.27,-76.88,0],["Scranton",41.41,-75.66,0],["Erie",42.13,-80.09,0],["Annapolis",38.98,-76.49,0],["Dover",39.16,-75.52,0],["Rochester",43.16,-77.61,0],["Syracuse",43.05,-76.15,0],["Albany",42.65,-73.76,0],["Hartford",41.76,-72.68,0],["New Haven",41.31,-72.92,0],["Providence",41.82,-71.41,0],["Concord",43.21,-71.54,0],["Montpelier",44.26,-72.58,0],["Burlington",44.48,-73.21,0],["Augusta ME",44.31,-69.78,0],["Portland ME",43.66,-70.26,0],["Bangor",44.8,-68.77,0],["Lansing",42.73,-84.56,0],["Grand Rapids",42.96,-85.67,0],["Flint",43.01,-83.69,0],["Green Bay",44.51,-88.01,0],["Madison",43.07,-89.4,0],["Duluth",46.79,-92.1,0],["Saint Paul",44.95,-93.09,0],["Rochester MN",44.02,-92.47,0],["Springfield IL",39.8,-89.64,0],["Peoria",40.69,-89.59,0],["Evansville",37.97,-87.57,0],["Fort Wayne",41.08,-85.14,0],["South Bend",41.68,-86.25,0],["Cedar Rapids",41.98,-91.67,0],["Sioux Falls",43.55,-96.73,0],["Pierre",44.37,-100.35,0],["Rapid City",44.08,-103.23,0],["Bismarck",46.81,-100.78,0],["Lincoln",40.81,-96.7,0],["Topeka",39.05,-95.68,0],["Springfield MO",37.21,-93.29,0],["Jefferson City",38.58,-92.17,0],["Jackson",32.3,-90.18,0],["Gulfport",30.37,-89.09,0],["Mobile",30.69,-88.04,0],["Montgomery",32.38,-86.3,0],["Huntsville",34.73,-86.59,0],["Baton Rouge",30.45,-91.15,0],["Shreveport",32.53,-93.75,0],["Lafayette",30.22,-92.02,0],["Fayetteville AR",36.06,-94.16,0],["Galveston",29.3,-94.8,0],["Corpus Christi",27.8,-97.4,0],["Brownsville",25.9,-97.5,0],["Laredo",27.53,-99.48,0],["Lubbock",33.58,-101.86,0],["Amarillo",35.22,-101.83,0],["Midland",32,-102.08,0],["Waco",31.55,-97.15,0],["Santa Fe",35.69,-105.94,0],["Las Cruces",32.31,-106.78,0],["Flagstaff",35.2,-111.65,0],["Yuma",32.69,-114.63,0],["Reno",39.53,-119.81,0],["Carson City",39.16,-119.77,0],["Colorado Springs",38.83,-104.82,0],["Grand Junction",39.06,-108.55,0],["Cheyenne",41.14,-104.82,0],["Casper",42.87,-106.31,0],["Helena",46.59,-112.04,0],["Missoula",46.87,-113.99,0],["Great Falls",47.5,-111.3,0],["Idaho Falls",43.49,-112.03,0],["Ogden",41.22,-111.97,0],["St. George",37.1,-113.58,0],["Fresno",36.74,-119.79,0],["Bakersfield",35.37,-119.02,0],["Redding",40.59,-122.39,0],["Eureka",40.8,-124.16,0],["Santa Barbara",34.42,-119.7,0],["Palm Springs",33.83,-116.55,0],["Oakland",37.8,-122.27,0],["Salem",44.94,-123.04,0],["Eugene",44.05,-123.09,0],["Medford",42.33,-122.87,0],["Bend",44.06,-121.31,0],["Tacoma",47.25,-122.44,0],["Olympia",47.04,-122.9,0],["Yakima",46.6,-120.51,0],["Fairbanks",64.84,-147.72,0],["Juneau",58.3,-134.42,0],["Hilo",19.72,-155.09,0]];
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S={cats:DEF.map(([id,name,color])=>({id,name,color})),regions:{},zones:{},pins:{},hidden:new Set(),tool:"select",gran:"countries",cur:"infected",sel:null,showCities:true,k:1};
+const S={folders:[],hiddenF:new Set(),openF:new Set(),cats:DEF.map(([id,name,color])=>({id,name,color})),regions:{},zones:{},pins:{},hidden:new Set(),tool:"select",gran:"countries",cur:"infected",sel:null,showCities:true,k:1};
 const undo=[]; let draft=null, painting=false, stroke=null;
 
 const W=1000,H=520;
@@ -195,7 +215,7 @@ const proj=d3.geoEqualEarth().fitExtent([[6,6],[W-6,H-6]],{type:"Sphere"});
 const OLD=d3.geoAlbersUsa().scale(1300).translate([487.5,305]); /* the previous US-only map's coordinates, for migrating old pins and zones */
 const svg=d3.select("#map").attr("viewBox",`0 0 ${W} ${H}`);
 const root=svg.append("g");
-const gSea=root.append("path"), gLo=root.append("g"), gCountries=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gNB=root.append("path"), gLandZ=root.append("g"), gZones=root.append("g"), gZLabels=root.append("g").attr("pointer-events","none"), gRings=root.append("g").attr("pointer-events","none"), gDraft=root.append("g"), gEdit=root.append("g"), gCities=root.append("g"), gStrikes=root.append("g"), gPins=root.append("g");
+const gSea=root.append("path"), gLo=root.append("g"), gCountries=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gNB=root.append("path"), gLandZ=root.append("g"), gZones=root.append("g"), gZLabels=root.append("g").attr("pointer-events","none"), gRings=root.append("g").attr("pointer-events","none"), gDraft=root.append("g"), gEdit=root.append("g"), gCities=root.append("g"), gTexts=root.append("g"), gStrikes=root.append("g"), gPins=root.append("g");
 const path=d3.geoPath(proj);
 let stateName={}, stF=[], coF=[], ntF=[], usBox=null;
 const catOf=id=>S.cats.find(c=>c.id===id);
@@ -245,7 +265,7 @@ async function flush(){
 function doUndo(){
   if(!canEdit)return; const op=undo.pop(); if(!op)return;
   const ops=op.batch||[op];
-  for(const o of ops.reverse()){ if(o.cats){S.cats=o.cats;putCats(false)} else put(o.col,o.id,o.prev,false) }
+  for(const o of ops.reverse()){ if(o.cats){S.cats=o.cats;putCats(false)} else if(o.folders){S.folders=o.folders;putFolders(false)} else put(o.col,o.id,o.prev,false) }
   renderAll();
 }
 const migrated=new Set();
@@ -256,7 +276,8 @@ function migrate(col,data){
 }
 function applyRow(col,id,data){
   if(data&&(col==="pins"||col==="zones")){const m=migrate(col,data);if(m){data=m;migrated.add(rowKey(col,id))}}
-  if(col==="meta"){if(id==="legend"&&data&&Array.isArray(data.cats)&&data.cats.length)S.cats=data.cats.map(c=>({...c}));return}
+  if(col==="meta"){if(id==="legend"&&data&&Array.isArray(data.cats)&&data.cats.length)S.cats=data.cats.map(c=>({...c}));
+    if(id==="folders"&&data&&Array.isArray(data.list))S.folders=data.list.filter(f=>f&&f.id).map(f=>({id:String(f.id),name:String(f.name||"Folder")}));return}
   if(!S[col])return; if(data)S[col][id]={...data};else delete S[col][id];
 }
 let rtT=null;
@@ -367,7 +388,10 @@ function renderMeshes(){const k=S.k, lo=k<LO_UNTIL;
   gLandZ.attr("stroke-width",.8/k).selectAll("path.hl2").attr("stroke-width",2.4/k);
   gZones.selectAll("path").attr("stroke-width",d=>(S.sel&&S.sel.key===d.key?2.6:1.3)/k).attr("stroke-dasharray",d=>S.sel&&S.sel.key===d.key?null:`${5/k} ${2.5/k}`);
 }
-function zoneList(){return Object.entries(S.zones).filter(([,v])=>!v.cat||!S.hidden.has(v.cat)).map(([id,v])=>({id,v,key:"z-"+id,kind:"Zone",label:v.name||"Unnamed zone"})).sort((a,b)=>(a.v.z||0)-(b.v.z||0))}
+const isText=v=>v&&v.kind==="text";
+const visF=v=>!S.hiddenF.has(v.folder&&S.folders.some(f=>f.id===v.folder)?v.folder:"");
+const canDrag=()=>canEdit&&S.tool==="select";
+function zoneList(){return Object.entries(S.zones).filter(([,v])=>(!v.cat||!S.hidden.has(v.cat))&&visF(v)).map(([id,v])=>({id,v,key:"z-"+id,kind:"Zone",label:v.name||"Unnamed zone"})).sort((a,b)=>(a.v.z||0)-(b.v.z||0))}
 const isLand=v=>v.style==="land";
 function renderZones(){
   const off=S.tool==="paint"||S.tool==="zone"||S.tool==="pin"||S.tool==="draw"||S.tool==="strike", all=zoneList().filter(d=>zoneGeo(d.v));
@@ -426,7 +450,7 @@ function strikeRings(v){let r=ringCache.get(v);if(!r){
   r=[...(ground(v)?PLUME.map(P=>({d:path(plumeGeo(v,P))||"",c:P.c,o:.3})):[]),
      ...RINGS.map(R=>({d:path(d3.geoCircle().center([v.lon,v.lat]).radius(ringKm(R,v.yield||1000)/6371*180/Math.PI).precision(1.5)()),c:R.c,o:.26}))];
   ringCache.set(v,r)}return r}
-function strikeList(){return Object.entries(S.pins).filter(([,v])=>isStrike(v)&&v.lon!=null).map(([id,v])=>({id,v,key:"p-"+id,kind:"Strike",label:v.name||"Unnamed strike"}))}
+function strikeList(){return Object.entries(S.pins).filter(([,v])=>isStrike(v)&&v.lon!=null&&visF(v)).map(([id,v])=>({id,v,key:"p-"+id,kind:"Strike",label:v.name||"Unnamed strike"}))}
 function renderStrikes(){
   const L=strikeList(), rows=[];for(const d of L)strikeRings(d.v).forEach((x,i)=>rows.push({k:d.id+"|"+i+"|"+ground(d.v),...x}));
   gRings.selectAll("path").data(rows,r=>r.k).join("path").attr("d",r=>r.d).attr("fill",r=>r.c).attr("fill-opacity",r=>r.o).attr("stroke",r=>r.c).attr("stroke-opacity",.9);
@@ -438,24 +462,35 @@ function renderStrikeMarks(){
     g.append("circle").attr("r",8).attr("fill","#ffd34d").attr("stroke","#111").attr("stroke-width",1.2);
     for(const a of [-90,30,150])g.append("path").attr("d",`M0 0L${8*Math.cos((a-30)*Math.PI/180)} ${8*Math.sin((a-30)*Math.PI/180)}A8 8 0 0 1 ${8*Math.cos((a+30)*Math.PI/180)} ${8*Math.sin((a+30)*Math.PI/180)}Z`).attr("fill","#111").attr("transform","scale(.82)");
     g.append("circle").attr("r",1.8).attr("fill","#ffd34d").attr("stroke","#111").attr("stroke-width",1);
-    g.append("text").attr("x",11).attr("y",4);return g});
-  g.attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${1/k})`).style("cursor","pointer");
+    g.append("text");return g});
+  g.attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${1/k})`).style("cursor",canDrag()?"move":"pointer");
   g.select("circle").attr("stroke-width",d=>S.sel&&S.sel.key===d.key?3:1.2);
-  g.select("text").text(d=>`${d.v.name?d.v.name+" · ":""}${fmtYield(d.v.yield||1000)}`).attr("font-size",12).attr("font-weight",600).attr("fill","var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",3).attr("paint-order","stroke").attr("pointer-events","none").attr("display",d=>k>=3.5||(S.sel&&S.sel.key===d.key)||L.length<6?null:"none");
+  g.select("text").text(d=>`${d.v.name?d.v.name+" · ":""}${fmtYield(d.v.yield||1000)}`).attr("font-size",12).attr("font-weight",600).attr("fill","var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",3).attr("paint-order","stroke").attr("x",d=>d.v.lx??11).attr("y",d=>d.v.ly??4).attr("pointer-events",canDrag()?"all":"none").attr("display",d=>k>=3.5||(S.sel&&S.sel.key===d.key)||L.length<6?null:"none");
 }
 function renderZoneLabels(){
-  const L=zoneList().filter(d=>d.v.label&&d.v.name&&zoneGeo(d.v)).map(d=>{const c=path.centroid(zoneGeo(d.v));return isFinite(c[0])?{...d,c}:null}).filter(Boolean);
-  const g=gZLabels.selectAll("text").data(L,d=>d.id).join("text").attr("text-anchor","middle").attr("font-size",13).attr("font-style","italic").attr("font-weight",600)
+  const L=zoneList().filter(d=>d.v.label&&d.v.name&&zoneGeo(d.v)).map(d=>{const c=Array.isArray(d.v.lp)?xy(d.v.lp[0],d.v.lp[1]):path.centroid(zoneGeo(d.v));return c&&isFinite(c[0])?{...d,c}:null}).filter(Boolean);
+  gZLabels.attr("pointer-events",canDrag()?null:"none");
+  const g=gZLabels.selectAll("text").data(L,d=>d.id).join("text").attr("class","zl").style("cursor",canDrag()?"move":null).attr("text-anchor","middle").attr("font-size",13).attr("font-style","italic").attr("font-weight",600)
     .attr("fill","var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",3).attr("paint-order","stroke");
   g.text(d=>d.v.name).attr("transform",d=>`translate(${d.c[0]},${d.c[1]}) scale(${1/S.k})`).attr("dy",4);
 }
+const TSIZE={s:12,m:17,l:26};
+function renderTexts(){
+  const L=Object.entries(S.pins).filter(([,v])=>isText(v)&&v.lon!=null&&(!v.cat||!S.hidden.has(v.cat))&&visF(v)).map(([id,v])=>({id,v,key:"p-"+id,kind:"Text",label:v.name||"Label",pt:xy(v.lon,v.lat)})).filter(d=>d.pt);
+  gTexts.selectAll("text").data(L,d=>d.id).join("text").attr("class","tl").attr("text-anchor","middle").attr("dy",".35em")
+    .attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${1/S.k})`).text(d=>d.v.name||"Label")
+    .attr("font-family",'"Barlow Condensed",Barlow,sans-serif').attr("font-weight",700).attr("letter-spacing",d=>(d.v.size||"m")==="l"?"0.08em":"0.03em")
+    .attr("font-size",d=>TSIZE[d.v.size||"m"]).attr("fill",d=>colorOf(d.v.cat)||"var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",d=>(d.v.size||"m")==="l"?4:3).attr("paint-order","stroke")
+    .attr("text-decoration",d=>S.sel&&S.sel.key===d.key?"underline":null).style("cursor",canDrag()?"move":"pointer");
+}
 function renderPins(){
-  const p=Object.entries(S.pins).filter(([,v])=>!isStrike(v)&&(!v.cat||!S.hidden.has(v.cat))&&v.lon!=null).map(([id,v])=>({id,...v,key:"p-"+id,kind:"Pin",label:v.name||"Unnamed pin",pt:xy(v.lon,v.lat)})).filter(d=>d.pt);
+  const p=Object.entries(S.pins).filter(([,v])=>!isStrike(v)&&!isText(v)&&(!v.cat||!S.hidden.has(v.cat))&&v.lon!=null&&visF(v)).map(([id,v])=>({id,...v,key:"p-"+id,kind:"Pin",label:v.name||"Unnamed pin",pt:xy(v.lon,v.lat)})).filter(d=>d.pt);
   const s=1/S.k;
-  const g=gPins.selectAll("g.pn").data(p,d=>d.id).join(en=>{const g=en.append("g").attr("class","pn");g.append("path").attr("d","M0 0C-2-5-7-8-7-13a7 7 0 0114 0C7-8 2-5 0 0z");g.append("circle").attr("cy",-13).attr("r",2.6).attr("fill","#fff");g.append("text").attr("x",10).attr("y",-10);return g});
-  g.attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${s})`).style("cursor","pointer");
+  const g=gPins.selectAll("g.pn").data(p,d=>d.id).join(en=>{const g=en.append("g").attr("class","pn");g.append("path").attr("d","M0 0C-2-5-7-8-7-13a7 7 0 0114 0C7-8 2-5 0 0z");g.append("circle").attr("cy",-13).attr("r",2.6).attr("fill","#fff");g.append("text");return g});
+  g.attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${s})`).style("cursor",canDrag()?"move":"pointer");
   g.select("path").attr("fill",d=>colorOf(d.cat)||"#888").attr("stroke",d=>S.sel&&S.sel.key===d.key?"var(--ink)":"#0008").attr("stroke-width",d=>S.sel&&S.sel.key===d.key?2.5:1);
-  g.select("text").text(d=>d.name||"").attr("font-size",12).attr("font-weight",600).attr("fill","var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",3).attr("paint-order","stroke").attr("pointer-events","none");
+  g.select("text").text(d=>d.name||"").attr("x",d=>d.lx??10).attr("y",d=>d.ly??-10).attr("font-size",12).attr("font-weight",600).attr("fill","var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",3).attr("paint-order","stroke").attr("pointer-events",canDrag()?"all":"none");
+  renderTexts();
 }
 /* city tiers: 2 world cities, 1 major US, 0 smaller US */
 const CITY_DOT=[8,3,0], CITY_LBL=[14,6,2.2];
@@ -472,7 +507,7 @@ function renderDraft(){
   gDraft.append("path").attr("d","M"+pts.map(p=>p.join(",")).join("L")).attr("fill",col).attr("fill-opacity",.2).attr("stroke",col).attr("stroke-width",2/k);
   if(S.tool==="zone")gDraft.selectAll("circle").data(pts).join("circle").attr("cx",d=>d[0]).attr("cy",d=>d[1]).attr("r",4/k).attr("fill",(d,i)=>i?col:"#fff").attr("stroke",col).attr("stroke-width",1.5/k);
 }
-function renderAll(){ if(!stF.length){renderCats();return} renderRegions();renderZones();renderStrikes();renderPins();renderCities();renderDraft();renderCats();renderDos();renderFindList() }
+function renderAll(){ if(!stF.length){renderCats();return} renderRegions();renderZones();renderStrikes();renderPins();renderCities();renderDraft();renderCats();renderLayers();renderDos();renderFindList() }
 
 /* ---------- legend ---------- */
 function counts(){const n={};for(const v of [...Object.values(S.regions),...Object.values(S.zones),...Object.values(S.pins)])if(v.cat)n[v.cat]=(n[v.cat]||0)+1;return n}
@@ -504,6 +539,52 @@ $("#cats").addEventListener("input",e=>{if(e.target.type==="color"){const c=catO
 $("#cats").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.type==="text")e.target.blur()});
 $("#addCat").onclick=()=>{const pal=["#c2185b","#00897b","#f4d03f","#5d4037","#26c6da","#9ccc65","#ff7043"];const c={id:"c"+uid(),name:"New faction",color:pal[S.cats.length%pal.length]};S.cats.push(c);S.cur=c.id;putCats();renderAll();setTimeout(()=>{const i=document.querySelector(`.cat[data-id="${c.id}"] input[type=text]`);i&&(i.focus(),i.select())},30)};
 
+/* ---------- layers / folders ---------- */
+let renamingF=null;
+function putFolders(rec=true){if(!canEdit)return;if(rec)undo.push({folders:JSON.parse(JSON.stringify(S.folders))});queue("meta","folders",{list:S.folders})}
+function layerItems(){
+  const out=[];
+  for(const [id,v] of Object.entries(S.zones))out.push({id,col:"zones",key:"z-"+id,kind:"Zone",v,name:v.name||"Unnamed zone",ty:isLand(v)?"land":"zone"});
+  for(const [id,v] of Object.entries(S.pins)){const k=isStrike(v)?"Strike":isText(v)?"Text":"Pin";out.push({id,col:"pins",key:"p-"+id,kind:k,v,name:v.name||(k==="Text"?"Label":"Unnamed "+k.toLowerCase()),ty:k==="Strike"?fmtYield(v.yield||1000):k.toLowerCase()})}
+  return out.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function renderLayers(){
+  const box=$("#layers"),ae=document.activeElement; if(ae&&box.contains(ae)&&ae.tagName==="INPUT")return;
+  const items=layerItems(), fid=v=>v.folder&&S.folders.some(f=>f.id===v.folder)?v.folder:"";
+  const folders=[...S.folders,{id:"",name:"Unsorted"}].map(f=>({...f,list:items.filter(i=>fid(i.v)===f.id)})).filter(f=>f.id||f.list.length||!S.folders.length);
+  if(!items.length&&!S.folders.length){box.innerHTML=`<li class="empty">Zones, pins, strikes and text labels appear here. Make folders to group them.</li>`;return}
+  box.innerHTML=folders.map(f=>{const open=S.openF.has(f.id),hid=S.hiddenF.has(f.id);
+    return `<li><div class="fold ${hid?"hid":""}" data-f="${esc(f.id)}" aria-expanded="${open}">
+      <button class="ib car" title="${open?"Collapse":"Expand"}" aria-label="${open?"Collapse":"Expand"} ${esc(f.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      ${canEdit&&f.id?`<input class="nm" value="${esc(f.name)}" aria-label="Folder name" maxlength="40">`:`<button class="nm car2">${esc(f.name)}</button>`}
+      <span class="n">${f.list.length||""}</span>
+      <button class="ib eye" title="${hid?"Show":"Hide"} on map" aria-label="Toggle ${esc(f.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${hid?'<path d="M3 3l18 18M10.6 6.1A10 10 0 0122 12a17 17 0 01-3 3.6M6.6 6.6A17 17 0 002 12s4 7 10 7a9 9 0 004.4-1.1"/>':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'}</svg></button>
+      ${f.id?`<button class="ib del" title="Delete folder (items move to Unsorted)" aria-label="Delete folder ${esc(f.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:"<span></span>"}</div>
+      ${open?`<ul class="items">${f.list.map(i=>{const col=i.kind==="Strike"?"#ffd34d":(colorOf(i.v.cat)||(i.ty==="land"?"var(--land)":"#888"));
+        return `<li><button data-k="${esc(i.key)}" class="${S.sel&&S.sel.key===i.key?"on":""}"><span class="ic" style="background:${esc(col)};border-radius:${i.kind==="Zone"?"3px":"50%"};${i.kind==="Text"?"background:none;border:1.5px solid var(--ink)":""}"></span>${esc(i.name)}<span class="ty">${esc(i.ty)}</span></button></li>`}).join("")||`<li class="empty">Empty</li>`}</ul>`:""}</li>`}).join("");
+  if(renamingF){const i=box.querySelector(`.fold[data-f="${CSS.escape(renamingF)}"] input.nm`);renamingF=null;if(i){i.focus();i.select()}}
+}
+function zoomToItem(it){
+  if(it.kind==="Zone"){const g=zoneGeo(it.v);if(g)svg.transition().duration(600).call(zoom.transform,fitBox(path.bounds(g),.5))}
+  else{const p=xy(it.v.lon,it.v.lat);if(p)svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(Math.max(S.k,it.kind==="Strike"?12:16)).translate(-p[0],-p[1]))}
+}
+$("#layers").addEventListener("click",e=>{
+  const ib=e.target.closest("button[data-k]");
+  if(ib){const it=layerItems().find(i=>i.key===ib.dataset.k);if(!it)return;if(S.hiddenF.has(it.v.folder||""))S.hiddenF.delete(it.v.folder||"");
+    S.sel=it.kind==="Zone"?{type:"zone",id:it.id,key:it.key,kind:"Zone"}:{type:"pin",id:it.id,key:it.key,kind:it.kind};dosKey=null;setTool("select");renderAll();zoomToItem(it);return}
+  const row=e.target.closest(".fold");if(!row)return;const id=row.dataset.f;
+  if(e.target.closest(".eye")){S.hiddenF.has(id)?S.hiddenF.delete(id):S.hiddenF.add(id);renderAll();return}
+  if(e.target.closest(".del")){const f=S.folders.find(x=>x.id===id);if(!f)return;const n=layerItems().filter(i=>i.v.folder===id).length;
+    ask(`Delete the folder “${f.name}”?${n?` Its ${n} item${n===1?"":"s"} move to Unsorted; nothing is deleted from the map.`:""}`,()=>{
+      const ops=[];stroke=ops;for(const i of layerItems())if(i.v.folder===id)put(i.col,i.id,{...i.v,folder:null});stroke=null;if(ops.length)undo.push({batch:ops});
+      S.folders=S.folders.filter(x=>x.id!==id);putFolders();renderAll()});return}
+  if(e.target.closest(".car,.car2")){S.openF.has(id)?S.openF.delete(id):S.openF.add(id);renderLayers()}
+});
+$("#layers").addEventListener("change",e=>{const i=e.target.closest("input.nm");if(!i)return;const f=S.folders.find(x=>x.id===i.closest(".fold").dataset.f);const v=i.value.trim().slice(0,40);
+  if(f&&v&&v!==f.name){undo.push({folders:JSON.parse(JSON.stringify(S.folders))});f.name=v;putFolders(false)}i.blur();renderLayers();renderDos()});
+$("#layers").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input.nm"))e.target.blur()});
+$("#addFolder").onclick=()=>{if(!canEdit)return;const f={id:"f"+uid(),name:"New folder"};S.folders.push(f);S.openF.add(f.id);putFolders();renamingF=f.id;renderLayers()};
+
 /* ---------- dossier ---------- */
 let dosKey=null, saveT=null, flushSave=null, ringView="now", lastBurst="ground";
 document.addEventListener("click",e=>{const b=e.target.closest("#dos [data-rv]");if(!b)return;ringView=b.dataset.rv;dosKey=null;renderDos()});
@@ -516,9 +597,9 @@ function renderDos(){
   if(saveT&&flushSave){clearTimeout(saveT);saveT=null;const f=flushSave;flushSave=null;f()}
   dosKey=s?s.key:null;
   const d=selData();
-  if(!s||(s.type!=="region"&&!d)){S.sel=null;box.innerHTML=`<h2>Dossier</h2><div class="empty">Nothing selected. With the <b>Select</b> tool, click a country, state, county, zone or pin to read or write its lore.<ul><li><b>Paint</b>: pick a legend colour, choose Countries, US states or US counties, then click or drag.</li><li><b>Draw</b>: press and drag to outline any area freehand.</li><li><b>Zone</b>: click corners to outline an area; double-click or press Enter to close it.</li><li><b>Reshape</b>: select a zone, then drag its white corners. Drag a small dot to add a corner; double-click a corner to remove it.</li><li><b>Pin</b>: click to drop a location, then name it here.</li><li><b>Strike</b>: click a target to mark a nuclear strike, then set its yield, burst type and fallout drift. Rings describe the ruins as they stand today, 110 years on.</li><li><b>Fictional land</b>: draw a shape anywhere, even open ocean, and set its Style to Land to make it an island with coastline.</li><li><b>Layer zones</b>: draw a zone inside another, then use Fill strength and Bring to front on the inner one.</li><li>US states paint over countries, and counties over states, so you can mark hotspots inside a territory.</li></ul></div>`;return}
+  if(!s||(s.type!=="region"&&!d)){S.sel=null;box.innerHTML=`<h2>Dossier</h2><div class="empty">Nothing selected. With the <b>Select</b> tool, click a country, state, county, zone or pin to read or write its lore.<ul><li><b>Paint</b>: pick a legend colour, choose Countries, US states or US counties, then click or drag.</li><li><b>Draw</b>: press and drag to outline any area freehand.</li><li><b>Zone</b>: click corners to outline an area; double-click or press Enter to close it.</li><li><b>Reshape</b>: select a zone, then drag its white corners. Drag a small dot to add a corner; double-click a corner to remove it.</li><li><b>Pin</b>: click to drop a location, then name it here.</li><li><b>Strike</b>: click a target to mark a nuclear strike, then set its yield, burst type and fallout drift. Rings describe the ruins as they stand today, 110 years on.</li><li><b>Move things</b>: with Select, drag a marker to move it, or drag its name to move just the label. Text labels and zone names drag too.</li><li><b>Text</b>: click to place a free label on the map, then set its text and size here.</li><li><b>Layers</b>: group items into folders, hide folders, and click any item to jump to it.</li><li><b>Fictional land</b>: draw a shape anywhere, even open ocean, and set its Style to Land to make it an island with coastline.</li><li><b>Layer zones</b>: draw a zone inside another, then use Fill strength and Bring to front on the inner one.</li><li>US states paint over countries, and counties over states, so you can mark hotspots inside a territory.</li></ul></div>`;return}
   const opts=`<option value="">— None —</option>`+S.cats.map(c=>`<option value="${esc(c.id)}" ${d.cat===c.id?"selected":""}>${esc(c.name)}</option>`).join("");
-  const named=s.type!=="region", strike=isStrike(d), zone=s.type==="zone";
+  const named=s.type!=="region", strike=isStrike(d), zone=s.type==="zone", text=isText(d), noun=strike?"strike":text?"label":s.type;
   const Y=d.yield||1000, now=ringView==="now";
   const ringsHtml=strike?`<div class="seg" role="group" aria-label="Describe rings as" style="margin-top:12px"><button data-rv="now" aria-pressed="${now}">Today (${YEARS_SINCE} years on)</button><button data-rv="day" aria-pressed="${!now}">Strike day</button></div>
     <ul class="rings">${RINGS.map(R=>`<li><span class="dot" style="background:${R.c}"></span><span><b class="rn">${esc(R.n)}</b><br>${esc(now?R.now:R.day)}</span><b>${fmtKm(ringKm(R,Y))}</b></li>`).reverse().join("")}
@@ -527,7 +608,9 @@ function renderDos(){
   const inh=s.type==="region"&&!(d.cat&&catOf(d.cat))?inheritedCat(s.key):null;
   if(!canEdit){const c=catOf(d.cat)||(inh&&catOf(inh.cat));box.innerHTML=`<div class="kind">${esc(s.kind)}</div><div class="title">${esc(named?(d.name||"Unnamed "+(strike?"strike":s.type)):s.label)}</div>${strike?`<p class="sub">${esc(fmtYield(d.yield||1000))}</p>${ringsHtml}`:""}${c?`<p class="sub" style="display:flex;gap:6px;align-items:center"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}${inh?` · from ${esc(inh.from)}`:""}</p>`:""}<p style="white-space:pre-wrap;margin:12px 0 0">${d.lore?esc(d.lore):'<span class="empty">No lore written yet.</span>'}</p><div class="row"><button class="btn" id="dclose">Close</button></div>`;$("#dclose").onclick=()=>{S.sel=null;renderAll()};return}
   box.innerHTML=`<div class="kind">${esc(s.kind)}</div>
-    ${named?`<label for="dn">Name</label><input id="dn" value="${esc(d.name||"")}" maxlength="80" placeholder="${s.type==="pin"?"e.g. Fort Bastion":"e.g. The Dead Belt"}">`:`<div class="title">${esc(s.label)}</div>`}
+    ${named?`<label for="dn">${text?"Text":"Name"}</label><input id="dn" value="${esc(d.name||"")}" maxlength="80" placeholder="${text?"e.g. The Dead Belt":s.type==="pin"?"e.g. Fort Bastion":"e.g. The Dead Belt"}">`:`<div class="title">${esc(s.label)}</div>`}
+    ${text?`<label>Size</label><div class="seg" role="group" aria-label="Text size">${[["s","Small"],["m","Medium"],["l","Large"]].map(([v,l])=>`<button data-sz="${v}" aria-pressed="${(d.size||"m")===v}">${l}</button>`).join("")}</div>`:""}
+    ${named?`<label for="df">Folder</label><select id="df"><option value="">Unsorted</option>${S.folders.map(f=>`<option value="${esc(f.id)}"${d.folder===f.id?" selected":""}>${esc(f.name)}</option>`).join("")}<option value="__new">+ New folder…</option></select>`:""}
     ${strike?`<label for="dy">Yield</label><div class="row" style="margin:0;flex-wrap:nowrap"><input id="dy" type="number" min="0.01" max="100000" step="any" value="${(d.yield||1000)>=1000?+((d.yield||1000)/1000).toPrecision(4):+(d.yield).toPrecision(4)}" style="flex:1"><select id="du" style="width:auto"><option value="1"${(d.yield||1000)<1000?" selected":""}>kilotons</option><option value="1000"${(d.yield||1000)>=1000?" selected":""}>megatons</option></select></div>
     <div class="row" style="margin:6px 0 0;gap:6px">${[[15,"15 kt"],[100,"100 kt"],[475,"475 kt"],[1000,"1 Mt"],[5000,"5 Mt"],[20000,"20 Mt"],[50000,"50 Mt"]].map(([v,l])=>`<button class="btn chip" data-y="${v}">${l}</button>`).join("")}</div>
     <label>Burst</label><div class="seg" role="group" aria-label="Burst type"><button data-b="ground" aria-pressed="${ground(d)}">Ground burst (fallout)</button><button data-b="air" aria-pressed="${!ground(d)}">Airburst</button></div>
@@ -539,14 +622,18 @@ function renderDos(){
     <div class="row" style="margin:8px 0 0"><button class="btn" id="dfront">Bring to front</button><button class="btn" id="dback">Send to back</button></div>`:""}
     <label for="dl">Lore</label><textarea id="dl" maxlength="6000" placeholder="History, who holds it, what happened here, rumours…">${esc(d.lore||"")}</textarea>
     <div class="saved" id="sv"></div>
-    <div class="row">${named?`<button class="btn danger" id="ddel">Delete ${strike?"strike":s.type}</button>`:""}<button class="btn" id="dclose">Close</button></div>`;
-  const save=()=>{const cur=selData()||{};const v={...cur,lore:$("#dl").value};if($("#dc"))v.cat=$("#dc").value||null;if(named)v.name=$("#dn").value.trim();
+    <div class="row">${named?`<button class="btn danger" id="ddel">Delete ${noun}</button>`:""}<button class="btn" id="dclose">Close</button></div>`;
+  const save=()=>{const cur=selData()||{};const v={...cur,lore:$("#dl").value};if($("#dc"))v.cat=$("#dc").value||null;if(named)v.name=$("#dn").value.trim();if($("#df")&&$("#df").value!=="__new")v.folder=$("#df").value||null;
     if(s.type==="region"){v.name=s.label;if(!v.cat&&!v.lore)put("regions",s.key,null);else put("regions",s.key,v)}else put(s.type+"s",s.id,v);
-    $("#sv").textContent="Saved";renderRegions();renderZones();renderStrikes();renderPins();renderCats()};
+    $("#sv").textContent="Saved";renderRegions();renderZones();renderStrikes();renderPins();renderCats();renderLayers()};
   const deb=()=>{clearTimeout(saveT);$("#sv").textContent="…";flushSave=save;saveT=setTimeout(()=>{saveT=null;flushSave=null;save()},700)};
   $("#dl").addEventListener("input",deb); named&&$("#dn").addEventListener("input",deb);
   $("#dl").addEventListener("blur",()=>{if(saveT){clearTimeout(saveT);saveT=null;save()}});
   $("#dc")?.addEventListener("change",save);
+  $("#df")?.addEventListener("change",()=>{if($("#df").value==="__new"){const f={id:"f"+uid(),name:"New folder"};S.folders.push(f);putFolders();S.openF.add(f.id);
+      const o=document.createElement("option");o.value=f.id;o.textContent=f.name;$("#df").insertBefore(o,$("#df").lastElementChild);$("#df").value=f.id;renamingF=f.id}
+    if(saveT){clearTimeout(saveT);saveT=null;flushSave=null}save();renderLayers()});
+  box.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{if(saveT){clearTimeout(saveT);saveT=null;flushSave=null;save()}const cur=selData();if(!cur||(cur.size||"m")===b.dataset.sz)return;put("pins",s.id,{...cur,size:b.dataset.sz});dosKey=null;renderTexts();renderDos()});
   if(strike){
     const setY=kt=>{kt=Math.min(100000,Math.max(.01,kt));if(!isFinite(kt))return;lastYield=kt;if(saveT){clearTimeout(saveT);saveT=null;flushSave=null;save()}const cur=selData();if(!cur||cur.yield===kt)return;put("pins",s.id,{...cur,yield:kt});dosKey=null;renderStrikes();renderDos()};
     $("#dy").addEventListener("change",()=>setY(parseFloat($("#dy").value)*+$("#du").value));
@@ -566,10 +653,10 @@ function renderDos(){
     if($("#dback"))$("#dback").onclick=()=>{const cur=selData();put("zones",s.id,{...cur,z:Math.min(0,...zs)-1});renderZones()};
   }
   $("#dclose").onclick=()=>{S.sel=null;renderAll()};
-  named&&($("#ddel").onclick=()=>ask(`Delete this ${s.type}${d.name?` “${d.name}”`:""}?`,()=>{put(s.type+"s",s.id,null);S.sel=null;renderAll()}));
+  named&&($("#ddel").onclick=()=>ask(`Delete this ${noun}${d.name?` “${d.name}”`:""}?`,()=>{put(s.type+"s",s.id,null);S.sel=null;renderAll()}));
 }
 function select(d){
-  if(!d){S.sel=null}else if(d.kind==="Zone")S.sel={type:"zone",id:d.id,key:d.key,kind:"Zone"};else if(d.kind==="Pin"||d.kind==="Strike")S.sel={type:"pin",id:d.id,key:d.key,kind:d.kind};
+  if(!d){S.sel=null}else if(d.kind==="Zone")S.sel={type:"zone",id:d.id,key:d.key,kind:"Zone"};else if(d.kind==="Pin"||d.kind==="Strike"||d.kind==="Text")S.sel={type:"pin",id:d.id,key:d.key,kind:d.kind};
   else S.sel={type:"region",key:d.key,kind:d.kind,label:d.label};
   dosKey=null; renderAll();
 }
@@ -581,8 +668,9 @@ const HINTS={select:"Drag to pan, scroll to zoom. Click anything to read or writ
   zone:"Click to place corners, drag to pan. Double-click, Enter, or click the first point to close. Esc cancels.",
   pin:"Click to drop a pin, drag to pan. Name it in the dossier.",
   strike:"Click a target to place a nuclear strike, drag to pan. Set its yield in the dossier.",
+  text:"Click to place a text label, drag to pan. Type the text in the dossier; drag it with Select to move it.",
   erase:"Click or drag to clear paint; click a zone or pin to delete it. Right-drag or Space+drag to pan."};
-function setTool(t){if(!canEdit&&t!=="select")t="select";S.tool=t;draft=t==="zone"?draft:null;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("#hint").textContent=canEdit?HINTS[t]:"Drag to pan, scroll to zoom. Click anything to read its lore.";svg.style("cursor",t==="select"?"grab":"crosshair");renderDraft();renderZones()}
+function setTool(t){if(!canEdit&&t!=="select")t="select";S.tool=t;draft=t==="zone"?draft:null;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("#hint").textContent=canEdit?HINTS[t]:"Drag to pan, scroll to zoom. Click anything to read its lore.";svg.style("cursor",t==="select"?"grab":"crosshair");renderDraft();renderZones();if(stF.length){renderPins();renderStrikeMarks()}}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.gran=b.dataset.g;document.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderRegions()});
 $("#undo").onclick=doUndo;
@@ -590,8 +678,9 @@ $("#cityBtn").onclick=e=>{S.showCities=!S.showCities;e.currentTarget.setAttribut
 
 let space=false;
 const onHandle=e=>e.target&&e.target.classList&&(e.target.classList.contains("vh")||e.target.classList.contains("vm"));
+const onDraggable=e=>canDrag()&&e.target&&e.target.closest&&!!e.target.closest("#map g.pn,#map g.sk,#map text.tl,#map text.zl");
 const zoom=d3.zoom().scaleExtent([1,150]).translateExtent([[-W*.25,-H*.25],[W*1.25,H*1.25]])
-  .filter(e=>!onHandle(e)&&(e.type==="wheel"||(e.touches&&e.touches.length>1)||e.button===1||e.button===2||(!e.button&&(space||S.tool==="select"||S.tool==="pin"||S.tool==="zone"))))
+  .filter(e=>!onHandle(e)&&!(onDraggable(e)&&!e.button)&&(e.type==="wheel"||(e.touches&&e.touches.length>1)||e.button===1||e.button===2||(!e.button&&(space||S.tool==="select"||S.tool==="pin"||S.tool==="zone"))))
   .on("zoom",e=>{root.attr("transform",e.transform);const k=e.transform.k;if(Math.abs(k-S.k)/S.k>.01){S.k=k;if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;renderScaled()})}})
   .on("end",()=>{renderScaled();renderMeshes()});
 let zRaf=0;
@@ -635,6 +724,30 @@ window.addEventListener("pointerup",e=>{if(!vdrag)return;const v=vdrag;vdrag=nul
 gEdit.on("dblclick",e=>{const d=e.target.__data__;if(!d||!e.target.classList.contains("vh")||!S.sel)return;e.stopPropagation();
   const z=S.zones[S.sel.id];if(!z||z.coords.length<=3)return;const c=z.coords.filter((_,j)=>j!==d.i);put("zones",S.sel.id,{...z,coords:c});renderZones()});
 
+/* Select tool, editors: drag a marker to move the point, drag a pin/strike name to move only the label,
+   drag a text label or a zone's name to move it. A press without movement is still a click. */
+let mdrag=null;
+svg.on("pointerdown.drag",e=>{
+  if(!onDraggable(e)||e.button||space)return;
+  const t=e.target, grp=t.closest("g.pn,g.sk"), d=(grp||t).__data__; if(!d||!d.id)return;
+  const col=d.kind==="Zone"?"zones":"pins", orig=S[col][d.id]; if(!orig)return;
+  let mode="point", grab=[0,0];
+  if(t.closest("text.zl"))mode="zlabel"; else if(grp&&t.tagName==="text"){mode="label";const p=d3.pointer(e,grp);grab=[p[0]-(+t.getAttribute("x")||0),p[1]-(+t.getAttribute("y")||0)]}
+  mdrag={mode,col,id:d.id,orig,grp,t,grab,x0:e.clientX,y0:e.clientY,moved:false,val:null};
+});
+window.addEventListener("pointermove",e=>{
+  if(!mdrag)return; const m=mdrag;
+  if(!m.moved&&Math.hypot(e.clientX-m.x0,e.clientY-m.y0)<4)return; m.moved=true; $("#tip").style.display="none";
+  if(m.mode==="label"){const p=d3.pointer(e,m.grp);const x=Math.round(p[0]-m.grab[0]),y=Math.round(p[1]-m.grab[1]);m.t.setAttribute("x",x);m.t.setAttribute("y",y);m.val={...m.orig,lx:x,ly:y};return}
+  const q=ll(pt(e)); if(!q)return;
+  if(m.mode==="zlabel"){m.val={...m.orig,lp:q};S.zones[m.id]=m.val;renderZoneLabels();return}
+  m.val={...m.orig,lon:q[0],lat:q[1]};S.pins[m.id]=m.val;
+  if(isStrike(m.val))renderStrikes();else if(isText(m.val))renderTexts();else renderPins();
+});
+window.addEventListener("pointerup",()=>{
+  if(!mdrag)return; const m=mdrag; mdrag=null; if(!m.moved||!m.val)return;
+  S[m.col][m.id]=m.orig; put(m.col,m.id,m.val); eatClick=true; setTimeout(()=>eatClick=false,0); renderAll();
+});
 let lasso=null, eatClick=false, lastYield=1000;
 /* Ramer–Douglas–Peucker: drop points closer than tol to the simplified line */
 function simplify(pts,tol){
@@ -650,7 +763,7 @@ svg.on("pointerdown",e=>{
   if(space||e.button||onHandle(e))return; const d=hitAt(e);
   if(S.tool==="draw"){lasso=[pt(e)];svg.node().setPointerCapture?.(e.pointerId);return}
   if(S.tool==="paint"||S.tool==="erase"){
-    if(S.tool==="erase"&&d&&(d.kind==="Zone"||d.kind==="Pin"||d.kind==="Strike")){put(d.kind==="Zone"?"zones":"pins",d.id,null);renderAll();return}
+    if(S.tool==="erase"&&d&&(d.kind==="Zone"||d.kind==="Pin"||d.kind==="Strike"||d.kind==="Text")){put(d.kind==="Zone"?"zones":"pins",d.id,null);renderAll();return}
     if(S.tool==="paint"&&!catOf(S.cur))return;
     painting=true;stroke=[];paintRegion(d);svg.node().setPointerCapture?.(e.pointerId);
   }
@@ -660,8 +773,8 @@ svg.on("pointermove",e=>{
   if(painting){paintRegion(hitAt(e));return}
   if(vdrag)return;
   const d=hitAt(e), tip=$("#tip");
-  if(d&&d.key&&S.tool!=="zone"&&S.tool!=="draw"){
-    const v=d.kind==="Pin"||d.kind==="Strike"?S.pins[d.id]:d.kind==="Zone"?S.zones[d.id]:S.regions[d.key];let c=v&&!isStrike(v)&&catOf(v.cat), via="";
+  if(d&&d.key&&d.kind!=="Text"&&S.tool!=="zone"&&S.tool!=="draw"){
+    const v=d.kind==="Pin"||d.kind==="Strike"||d.kind==="Text"?S.pins[d.id]:d.kind==="Zone"?S.zones[d.id]:S.regions[d.key];let c=v&&!isStrike(v)&&catOf(v.cat), via="";
     if(!c&&(d.kind==="State"||d.kind==="County")){const h=inheritedCat(d.key);if(h){c=catOf(h.cat);via=h.from}}
     tip.innerHTML=`<b>${esc(d.kind==="Pin"||d.kind==="Zone"||d.kind==="Strike"?(v&&v.name)||"Unnamed "+d.kind.toLowerCase():d.label)}</b>${isStrike(v)?`<i>Nuclear strike · ${esc(fmtYield(v.yield||1000))} ${ground(v)?"ground burst":"airburst"} · ${YEARS_SINCE} years ago</i>`:""}${c?`<i><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}${via?` <span style="font-weight:400;color:var(--mute)">· from ${esc(via)}</span>`:""}</i>`:""}${v&&v.lore?`<p>${esc(v.lore)}</p>`:""}`;
     const r=$("#stage").getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;
@@ -676,6 +789,7 @@ svg.on("click",e=>{
   if(space||onHandle(e)||eatClick)return; const d=hitAt(e);
   if(S.tool==="select"){select(d&&d.key?d:null);return}
   if(S.tool==="strike"){const q=ll(pt(e));if(!q)return;const id=uid();put("pins",id,{kind:"strike",lon:q[0],lat:q[1],yield:lastYield,burst:lastBurst,drift:90,name:"",lore:""});setTool("select");S.sel={type:"pin",id,key:"p-"+id,kind:"Strike"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30);return}
+  if(S.tool==="text"){const q=ll(pt(e));if(!q)return;const id=uid();put("pins",id,{kind:"text",lon:q[0],lat:q[1],name:"Label",size:"m",cat:null,lore:""});setTool("select");S.sel={type:"pin",id,key:"p-"+id,kind:"Text"};dosKey=null;renderAll();setTimeout(()=>{const i=$("#dn");if(i){i.focus();i.select()}},30);return}
   if(S.tool==="pin"){const q=ll(pt(e));if(!q)return;const id=uid();put("pins",id,{lon:q[0],lat:q[1],cat:catOf(S.cur)?S.cur:null,name:"",lore:""});setTool("select");S.sel={type:"pin",id,key:"p-"+id,kind:"Pin"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30);return}
   if(S.tool==="zone"){const p=pt(e),q=ll(p);if(!q)return;draft=draft||[];if(draft.length>=3){const f=xy(draft[0][0],draft[0][1]);if(f&&Math.hypot(f[0]-p[0],f[1]-p[1])<8/S.k){closeDraft();return}}draft.push(q);renderDraft()}
 });
@@ -687,7 +801,7 @@ window.addEventListener("keydown",e=>{
   if(e.key===" "&&!space){space=true;svg.style("cursor","grab");e.preventDefault()}
   if(e.key==="Escape"){draft=null;lasso=null;renderDraft();$("#modal").classList.remove("open");$("#confirm").classList.remove("open")}
   if(e.key==="Enter"&&S.tool==="zone")closeDraft();
-  const m={v:"select",b:"paint",d:"draw",z:"zone",p:"pin",n:"strike",e:"erase"}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m);
+  const m={v:"select",b:"paint",d:"draw",z:"zone",p:"pin",n:"strike",t:"text",e:"erase"}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m);
 });
 window.addEventListener("keyup",e=>{if(e.key===" "){space=false;setTool(S.tool)}});
 
@@ -753,9 +867,12 @@ $("#kmlFile").addEventListener("change",async e=>{
     undo.push({cats:JSON.parse(JSON.stringify(S.cats))});
     for(const c of cats){const ex=S.cats.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(ex)map[c.key]=ex.id;else{const id="c"+uid();S.cats.push({id,name:c.name.slice(0,40),color:c.color});map[c.key]=id}}
     putCats(false);
+    const fmap={};undo.push({folders:JSON.parse(JSON.stringify(S.folders))});
+    for(const fn of new Set(items.map(i=>i.folder))){const ex=S.folders.find(x=>x.name.toLowerCase()===fn.toLowerCase());if(ex)fmap[fn]=ex.id;else{const f={id:"f"+uid(),name:fn.slice(0,40)};S.folders.push(f);fmap[fn]=f.id}}
+    putFolders(false);
     const ops=[];stroke=ops;
-    for(const it of items){const cat=map[it.folder+"|"+it.color]||null,id=uid();
-      if(it.type==="zone")put("zones",id,{coords:it.coords,cat,name:it.name,lore:it.lore,...(it.land?{style:"land"}:{}),...(it.lab?{label:true}:{})});else if(it.strike)put("pins",id,{kind:"strike",lon:it.lon,lat:it.lat,yield:it.yield,burst:it.burst,drift:it.drift,name:it.name,lore:it.lore});else put("pins",id,{lon:it.lon,lat:it.lat,cat,name:it.name,lore:it.lore})}
+    for(const it of items){const cat=map[it.folder+"|"+it.color]||null,id=uid(),folder=fmap[it.folder]||null;
+      if(it.type==="zone")put("zones",id,{coords:it.coords,cat,folder,name:it.name,lore:it.lore,...(it.land?{style:"land"}:{}),...(it.lab?{label:true}:{})});else if(it.strike)put("pins",id,{kind:"strike",lon:it.lon,lat:it.lat,yield:it.yield,burst:it.burst,drift:it.drift,folder,name:it.name,lore:it.lore});else put("pins",id,{lon:it.lon,lat:it.lat,cat,folder,name:it.name,lore:it.lore})}
     stroke=null;undo.push({batch:ops});$("#modal").classList.remove("open");renderAll();
     const b=path.bounds({type:"GeometryCollection",geometries:items.map(it=>it.type==="zone"?{type:"Polygon",coordinates:[[...it.coords,it.coords[0]]]}:{type:"Point",coordinates:[it.lon,it.lat]})});
     svg.transition().duration(600).call(zoom.transform,items.length<40&&isFinite(b[0][0])?fitBox(b,.6):d3.zoomIdentity)});
