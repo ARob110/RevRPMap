@@ -60,6 +60,7 @@ button{cursor:pointer}
       <button data-t="draw" aria-pressed="false" title="Draw a shape freehand (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 6 2 9-4s5-7 9-5"/><path d="M5 21c4-1 10-1 14 0"/></svg><span class="lbl">Draw</span></button>
       <button data-t="zone" aria-pressed="false" title="Draw a zone (Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l7-4 9 6-3 11-11-2z"/></svg><span class="lbl">Zone</span></button>
       <button data-t="pin" aria-pressed="false" title="Drop a pin (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lbl">Pin</span></button>
+      <button data-t="strike" aria-pressed="false" title="Nuclear strike (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span class="lbl">Strike</span></button>
       <button data-t="erase" aria-pressed="false" title="Erase (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20h12M5 15l9-9 5 5-8 8H8z"/></svg><span class="lbl">Erase</span></button>
     </div>
     <div class="bar" role="group" aria-label="Paint by">
@@ -111,6 +112,14 @@ button{cursor:pointer}
 .btn:hover{border-color:var(--ink)}
 .btn.danger{color:var(--acc)}
 .saved{font-size:12px;color:var(--mute);margin-top:6px;min-height:18px}
+.rings{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:13.5px}
+.rings li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.rings b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.btn.chip{height:34px;padding:0 10px;font-size:13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;background:var(--bg)}
+.seg button{flex:1;min-height:36px;border:0;background:none;border-radius:6px;font-weight:600;font-size:13.5px;padding:4px 8px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.rings li{align-items:start}.rings .dot{margin-top:5px}.rings .rn{font-weight:600}.rings span{color:var(--mute)}.rings span b{color:var(--ink)}
 #auth input{flex:1;height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 10px;font-size:16px}
 body.ro [data-t]:not([data-t=select]),body.ro #undo,body.ro #addCat,body.ro .cat .del,body.ro #impJ,body.ro .bar[aria-label="Paint by"]{display:none}
 body.ro .cat input{pointer-events:none}
@@ -186,7 +195,7 @@ const proj=d3.geoEqualEarth().fitExtent([[6,6],[W-6,H-6]],{type:"Sphere"});
 const OLD=d3.geoAlbersUsa().scale(1300).translate([487.5,305]); /* the previous US-only map's coordinates, for migrating old pins and zones */
 const svg=d3.select("#map").attr("viewBox",`0 0 ${W} ${H}`);
 const root=svg.append("g");
-const gSea=root.append("path"), gLo=root.append("g"), gCountries=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gNB=root.append("path"), gZones=root.append("g"), gDraft=root.append("g"), gEdit=root.append("g"), gCities=root.append("g"), gPins=root.append("g");
+const gSea=root.append("path"), gLo=root.append("g"), gCountries=root.append("g"), gStates=root.append("g"), gCounties=root.append("g"), gCB=root.append("path"), gSB=root.append("path"), gNB=root.append("path"), gZones=root.append("g"), gRings=root.append("g").attr("pointer-events","none"), gDraft=root.append("g"), gEdit=root.append("g"), gCities=root.append("g"), gStrikes=root.append("g"), gPins=root.append("g");
 const path=d3.geoPath(proj);
 let stateName={}, stF=[], coF=[], ntF=[], usBox=null;
 const catOf=id=>S.cats.find(c=>c.id===id);
@@ -347,14 +356,16 @@ function renderMeshes(){const k=S.k, lo=k<LO_UNTIL;
   gCounties.style("display",S.gran==="counties"||anyC?null:"none").attr("stroke-width",.35/k).attr("stroke-opacity",S.gran==="counties"||k>14?1:0);
   gSB.attr("stroke-width",.5/k).attr("opacity",S.gran!=="countries"||k>3?1:.5);
   for(const g of [gLo,gCountries,gStates,gCounties])g.selectAll("path.hl").attr("stroke-width",2/k);
+  gRings.attr("stroke-width",.8/k);
   gZones.selectAll("path").attr("stroke-width",d=>(S.sel&&S.sel.key===d.key?2.6:1.3)/k).attr("stroke-dasharray",d=>S.sel&&S.sel.key===d.key?null:`${5/k} ${2.5/k}`);
 }
-function zoneList(){return Object.entries(S.zones).filter(([,v])=>!v.cat||!S.hidden.has(v.cat)).map(([id,v])=>({id,v,key:"z-"+id,kind:"Zone",label:v.name||"Unnamed zone"}))}
+function zoneList(){return Object.entries(S.zones).filter(([,v])=>!v.cat||!S.hidden.has(v.cat)).map(([id,v])=>({id,v,key:"z-"+id,kind:"Zone",label:v.name||"Unnamed zone"})).sort((a,b)=>(a.v.z||0)-(b.v.z||0))}
 function renderZones(){
-  const off=S.tool==="paint"||S.tool==="zone"||S.tool==="pin"||S.tool==="draw";
+  const off=S.tool==="paint"||S.tool==="zone"||S.tool==="pin"||S.tool==="draw"||S.tool==="strike";
   gZones.selectAll("path").data(zoneList().filter(d=>zoneGeo(d.v)),d=>d.id).join("path").attr("class","zn")
-    .attr("d",d=>path(zoneGeo(d.v))).attr("fill",d=>colorOf(d.v.cat)||"#888").attr("fill-opacity",.4)
+    .attr("d",d=>path(zoneGeo(d.v))).attr("fill",d=>colorOf(d.v.cat)||"#888").attr("fill-opacity",d=>d.v.op??.4)
     .attr("stroke",d=>colorOf(d.v.cat)||"#888").attr("pointer-events",off?"none":"visiblePainted");
+  gZones.selectAll("path").order();
   if(stF.length)renderMeshes();
   renderEdit();
 }
@@ -367,8 +378,58 @@ function renderEdit(){
   gEdit.selectAll("circle.vm").data(mids).join("circle").attr("class","vm").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",3.2/k).attr("fill",col).attr("stroke","#fff").attr("stroke-width",1/k).style("cursor","copy");
   gEdit.selectAll("circle.vh").data(pts.map((p,i)=>p&&{i,x:p[0],y:p[1]}).filter(Boolean)).join("circle").attr("class","vh").attr("cx",d=>d.x).attr("cy",d=>d.y).attr("r",4.5/k).attr("fill","#fff").attr("stroke",col).attr("stroke-width",1.8/k).style("cursor","move");
 }
+/* ---------- nuclear strikes (stored as pins with kind:"strike", yield in kilotons) ----------
+   Approximate airburst effect radii in the style of NUKEMAP / Glasstone & Dolan scaling:
+   blast radii grow with yield^(1/3), thermal ~yield^0.41, fireball ~yield^0.4. Reference values are for 1 Mt. */
+const YEARS_SINCE=110; /* the setting is 110 years after the strikes */
+const RINGS=[
+  {n:"Light blast (1 psi)",day:"Windows shatter, injuries from flying glass",now:"Decayed fringe: buildings standing but gutted; likeliest ground for resettlement",km:17.4,e:1/3,c:"#8f9aa1"},
+  {n:"Thermal (3rd-degree burns)",day:"Fires and third-degree burns",now:"Burn zone: firestorm ruins long since reclaimed by forest and brush",km:11.6,e:.41,c:"#f28e2b"},
+  {n:"Moderate blast (5 psi)",day:"Most homes collapse",now:"Collapsed city: few standing structures; salvage and scavenger territory",km:6.9,e:1/3,c:"#e8613c"},
+  {n:"Heavy blast (20 psi)",day:"Concrete buildings destroyed",now:"Rubble field: broken foundations under heavy overgrowth",km:2.6,e:1/3,c:"#b2182b"},
+  {n:"Fireball",day:"Everything vaporised",now:"Ground zero: crater or glassed scar; nothing has been rebuilt",km:.9,e:.4,c:"#ffd34d"}];
+/* Fallout from ground bursts only. Lengths/widths for 1 Mt, scaled by yield^0.45; storytelling approximations.
+   110 years on, the short-lived isotopes are gone; what remains is long-lived contamination (caesium/strontium). */
+const PLUME=[
+  {n:"Trace contamination",day:"Light fallout: radiation sickness without shelter",now:"Mostly safe to cross; risky to farm or drink the groundwater",L:320,W:45,c:"#a3c43a"},
+  {n:"Lingering hotspot",day:"Heavy fallout: lethal within days without shelter",now:"Still elevated radiation; unsafe to farm or settle long-term",L:90,W:14,c:"#4d7c0f"}];
+const DIRS=[["N",0],["NE",45],["E",90],["SE",135],["S",180],["SW",225],["W",270],["NW",315]];
+const ringKm=(r,kt)=>r.km*Math.pow(Math.max(.001,kt)/1000,r.e);
+const plumeKm=(P,kt)=>{const f=Math.pow(Math.max(.001,kt)/1000,.45);return [P.L*f,P.W*f]};
+const ground=v=>v.burst!=="air";
+const fmtYield=kt=>kt>=1000?`${+(kt/1000).toPrecision(3)} Mt`:`${+kt.toPrecision(3)} kt`;
+const fmtKm=km=>km>=10?`${Math.round(km)} km (${Math.round(km*.621)} mi)`:`${km.toFixed(1)} km (${(km*.621).toFixed(1)} mi)`;
+const isStrike=v=>v&&v.kind==="strike";
+function dest(lon,lat,brg,km){const d=km/6371,b=brg*Math.PI/180,p1=lat*Math.PI/180,l1=lon*Math.PI/180;
+  const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));
+  const l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));return [l2*180/Math.PI,p2*180/Math.PI]}
+function plumeGeo(v,P){const [L,Wd]=plumeKm(P,v.yield||1000),a=L/2,b=Wd/2,brg=v.drift??90,ring=[];
+  for(let i=0;i<48;i++){const t=i/48*2*Math.PI,x=a*Math.cos(t)+a-.06*L,y=b*Math.sin(t)*(1-.35*(Math.cos(t)+1)/2);ring.push(dest(v.lon,v.lat,brg+Math.atan2(y,x)*180/Math.PI,Math.hypot(x,y)))}
+  const r=fixRing(ring);return r?{type:"Polygon",coordinates:[[...r,r[0]]]}:null}
+const ringCache=new WeakMap();
+function strikeRings(v){let r=ringCache.get(v);if(!r){
+  r=[...(ground(v)?PLUME.map(P=>({d:path(plumeGeo(v,P))||"",c:P.c,o:.3})):[]),
+     ...RINGS.map(R=>({d:path(d3.geoCircle().center([v.lon,v.lat]).radius(ringKm(R,v.yield||1000)/6371*180/Math.PI).precision(1.5)()),c:R.c,o:.26}))];
+  ringCache.set(v,r)}return r}
+function strikeList(){return Object.entries(S.pins).filter(([,v])=>isStrike(v)&&v.lon!=null).map(([id,v])=>({id,v,key:"p-"+id,kind:"Strike",label:v.name||"Unnamed strike"}))}
+function renderStrikes(){
+  const L=strikeList(), rows=[];for(const d of L)strikeRings(d.v).forEach((x,i)=>rows.push({k:d.id+"|"+i+"|"+ground(d.v),...x}));
+  gRings.selectAll("path").data(rows,r=>r.k).join("path").attr("d",r=>r.d).attr("fill",r=>r.c).attr("fill-opacity",r=>r.o).attr("stroke",r=>r.c).attr("stroke-opacity",.9);
+  renderStrikeMarks();
+}
+function renderStrikeMarks(){
+  const L=strikeList().map(d=>({...d,pt:xy(d.v.lon,d.v.lat)})).filter(d=>d.pt), k=S.k;
+  const g=gStrikes.selectAll("g.sk").data(L,d=>d.id).join(en=>{const g=en.append("g").attr("class","sk");
+    g.append("circle").attr("r",8).attr("fill","#ffd34d").attr("stroke","#111").attr("stroke-width",1.2);
+    for(const a of [-90,30,150])g.append("path").attr("d",`M0 0L${8*Math.cos((a-30)*Math.PI/180)} ${8*Math.sin((a-30)*Math.PI/180)}A8 8 0 0 1 ${8*Math.cos((a+30)*Math.PI/180)} ${8*Math.sin((a+30)*Math.PI/180)}Z`).attr("fill","#111").attr("transform","scale(.82)");
+    g.append("circle").attr("r",1.8).attr("fill","#ffd34d").attr("stroke","#111").attr("stroke-width",1);
+    g.append("text").attr("x",11).attr("y",4);return g});
+  g.attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${1/k})`).style("cursor","pointer");
+  g.select("circle").attr("stroke-width",d=>S.sel&&S.sel.key===d.key?3:1.2);
+  g.select("text").text(d=>`${d.v.name?d.v.name+" · ":""}${fmtYield(d.v.yield||1000)}`).attr("font-size",12).attr("font-weight",600).attr("fill","var(--ink)").attr("stroke","var(--bg)").attr("stroke-width",3).attr("paint-order","stroke").attr("pointer-events","none");
+}
 function renderPins(){
-  const p=Object.entries(S.pins).filter(([,v])=>(!v.cat||!S.hidden.has(v.cat))&&v.lon!=null).map(([id,v])=>({id,...v,key:"p-"+id,kind:"Pin",label:v.name||"Unnamed pin",pt:xy(v.lon,v.lat)})).filter(d=>d.pt);
+  const p=Object.entries(S.pins).filter(([,v])=>!isStrike(v)&&(!v.cat||!S.hidden.has(v.cat))&&v.lon!=null).map(([id,v])=>({id,...v,key:"p-"+id,kind:"Pin",label:v.name||"Unnamed pin",pt:xy(v.lon,v.lat)})).filter(d=>d.pt);
   const s=1/S.k;
   const g=gPins.selectAll("g.pn").data(p,d=>d.id).join(en=>{const g=en.append("g").attr("class","pn");g.append("path").attr("d","M0 0C-2-5-7-8-7-13a7 7 0 0114 0C7-8 2-5 0 0z");g.append("circle").attr("cy",-13).attr("r",2.6).attr("fill","#fff");g.append("text").attr("x",10).attr("y",-10);return g});
   g.attr("transform",d=>`translate(${d.pt[0]},${d.pt[1]}) scale(${s})`).style("cursor","pointer");
@@ -390,7 +451,7 @@ function renderDraft(){
   gDraft.append("path").attr("d","M"+pts.map(p=>p.join(",")).join("L")).attr("fill",col).attr("fill-opacity",.2).attr("stroke",col).attr("stroke-width",2/k);
   if(S.tool==="zone")gDraft.selectAll("circle").data(pts).join("circle").attr("cx",d=>d[0]).attr("cy",d=>d[1]).attr("r",4/k).attr("fill",(d,i)=>i?col:"#fff").attr("stroke",col).attr("stroke-width",1.5/k);
 }
-function renderAll(){ if(!stF.length){renderCats();return} renderRegions();renderZones();renderPins();renderCities();renderDraft();renderCats();renderDos() }
+function renderAll(){ if(!stF.length){renderCats();return} renderRegions();renderZones();renderStrikes();renderPins();renderCities();renderDraft();renderCats();renderDos() }
 
 /* ---------- legend ---------- */
 function counts(){const n={};for(const v of [...Object.values(S.regions),...Object.values(S.zones),...Object.values(S.pins)])if(v.cat)n[v.cat]=(n[v.cat]||0)+1;return n}
@@ -423,37 +484,66 @@ $("#cats").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.type==="t
 $("#addCat").onclick=()=>{const pal=["#c2185b","#00897b","#f4d03f","#5d4037","#26c6da","#9ccc65","#ff7043"];const c={id:"c"+uid(),name:"New faction",color:pal[S.cats.length%pal.length]};S.cats.push(c);S.cur=c.id;putCats();renderAll();setTimeout(()=>{const i=document.querySelector(`.cat[data-id="${c.id}"] input[type=text]`);i&&(i.focus(),i.select())},30)};
 
 /* ---------- dossier ---------- */
-let dosKey=null, saveT=null;
+let dosKey=null, saveT=null, flushSave=null, ringView="now", lastBurst="ground";
+document.addEventListener("click",e=>{const b=e.target.closest("#dos [data-rv]");if(!b)return;ringView=b.dataset.rv;dosKey=null;renderDos()});
 function selData(){const s=S.sel;if(!s)return null;
   if(s.type==="region")return S.regions[s.key]||{};
   if(s.type==="zone")return S.zones[s.id]; if(s.type==="pin")return S.pins[s.id]}
 function renderDos(){
   const box=$("#dos"), s=S.sel, ae=document.activeElement;
   if(s&&dosKey===s.key&&box.contains(ae)&&ae.matches("input,textarea"))return;
+  if(saveT&&flushSave){clearTimeout(saveT);saveT=null;const f=flushSave;flushSave=null;f()}
   dosKey=s?s.key:null;
   const d=selData();
-  if(!s||(s.type!=="region"&&!d)){S.sel=null;box.innerHTML=`<h2>Dossier</h2><div class="empty">Nothing selected. With the <b>Select</b> tool, click a country, state, county, zone or pin to read or write its lore.<ul><li><b>Paint</b>: pick a legend colour, choose Countries, US states or US counties, then click or drag.</li><li><b>Draw</b>: press and drag to outline any area freehand.</li><li><b>Zone</b>: click corners to outline an area; double-click or press Enter to close it.</li><li><b>Reshape</b>: select a zone, then drag its white corners. Drag a small dot to add a corner; double-click a corner to remove it.</li><li><b>Pin</b>: click to drop a location, then name it here.</li><li>US states paint over countries, and counties over states, so you can mark hotspots inside a territory.</li></ul></div>`;return}
+  if(!s||(s.type!=="region"&&!d)){S.sel=null;box.innerHTML=`<h2>Dossier</h2><div class="empty">Nothing selected. With the <b>Select</b> tool, click a country, state, county, zone or pin to read or write its lore.<ul><li><b>Paint</b>: pick a legend colour, choose Countries, US states or US counties, then click or drag.</li><li><b>Draw</b>: press and drag to outline any area freehand.</li><li><b>Zone</b>: click corners to outline an area; double-click or press Enter to close it.</li><li><b>Reshape</b>: select a zone, then drag its white corners. Drag a small dot to add a corner; double-click a corner to remove it.</li><li><b>Pin</b>: click to drop a location, then name it here.</li><li><b>Strike</b>: click a target to mark a nuclear strike, then set its yield, burst type and fallout drift. Rings describe the ruins as they stand today, 110 years on.</li><li><b>Layer zones</b>: draw a zone inside another, then use Fill strength and Bring to front on the inner one.</li><li>US states paint over countries, and counties over states, so you can mark hotspots inside a territory.</li></ul></div>`;return}
   const opts=`<option value="">— None —</option>`+S.cats.map(c=>`<option value="${esc(c.id)}" ${d.cat===c.id?"selected":""}>${esc(c.name)}</option>`).join("");
-  const named=s.type!=="region";
-  if(!canEdit){const c=catOf(d.cat);box.innerHTML=`<div class="kind">${esc(s.kind)}</div><div class="title">${esc(named?(d.name||"Unnamed "+s.type):s.label)}</div>${c?`<p class="sub" style="display:flex;gap:6px;align-items:center"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</p>`:""}<p style="white-space:pre-wrap;margin:12px 0 0">${d.lore?esc(d.lore):'<span class="empty">No lore written yet.</span>'}</p><div class="row"><button class="btn" id="dclose">Close</button></div>`;$("#dclose").onclick=()=>{S.sel=null;renderAll()};return}
+  const named=s.type!=="region", strike=isStrike(d), zone=s.type==="zone";
+  const Y=d.yield||1000, now=ringView==="now";
+  const ringsHtml=strike?`<div class="seg" role="group" aria-label="Describe rings as" style="margin-top:12px"><button data-rv="now" aria-pressed="${now}">Today (${YEARS_SINCE} years on)</button><button data-rv="day" aria-pressed="${!now}">Strike day</button></div>
+    <ul class="rings">${RINGS.map(R=>`<li><span class="dot" style="background:${R.c}"></span><span><b class="rn">${esc(R.n)}</b><br>${esc(now?R.now:R.day)}</span><b>${fmtKm(ringKm(R,Y))}</b></li>`).reverse().join("")}
+    ${ground(d)?PLUME.map(P=>{const [l,w]=plumeKm(P,Y);return `<li><span class="dot" style="background:${P.c}"></span><span><b class="rn">${esc(P.n)} (fallout)</b><br>${esc(now?P.now:P.day)}</span><b>${fmtKm(l)} long</b></li>`}).reverse().join(""):""}</ul>
+    <p class="sub" style="margin:6px 0 0">Radii are approximations, for storytelling. ${ground(d)?"Ground bursts leave fallout; airbursts don't.":"Airbursts leave almost no fallout."}</p>`:"";
+  if(!canEdit){const c=catOf(d.cat);box.innerHTML=`<div class="kind">${esc(s.kind)}</div><div class="title">${esc(named?(d.name||"Unnamed "+(strike?"strike":s.type)):s.label)}</div>${strike?`<p class="sub">${esc(fmtYield(d.yield||1000))}</p>${ringsHtml}`:""}${c?`<p class="sub" style="display:flex;gap:6px;align-items:center"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</p>`:""}<p style="white-space:pre-wrap;margin:12px 0 0">${d.lore?esc(d.lore):'<span class="empty">No lore written yet.</span>'}</p><div class="row"><button class="btn" id="dclose">Close</button></div>`;$("#dclose").onclick=()=>{S.sel=null;renderAll()};return}
   box.innerHTML=`<div class="kind">${esc(s.kind)}</div>
     ${named?`<label for="dn">Name</label><input id="dn" value="${esc(d.name||"")}" maxlength="80" placeholder="${s.type==="pin"?"e.g. Fort Bastion":"e.g. The Dead Belt"}">`:`<div class="title">${esc(s.label)}</div>`}
-    <label for="dc">Category</label><select id="dc">${opts}</select>
+    ${strike?`<label for="dy">Yield</label><div class="row" style="margin:0;flex-wrap:nowrap"><input id="dy" type="number" min="0.01" max="100000" step="any" value="${(d.yield||1000)>=1000?+((d.yield||1000)/1000).toPrecision(4):+(d.yield).toPrecision(4)}" style="flex:1"><select id="du" style="width:auto"><option value="1"${(d.yield||1000)<1000?" selected":""}>kilotons</option><option value="1000"${(d.yield||1000)>=1000?" selected":""}>megatons</option></select></div>
+    <div class="row" style="margin:6px 0 0;gap:6px">${[[15,"15 kt"],[100,"100 kt"],[475,"475 kt"],[1000,"1 Mt"],[5000,"5 Mt"],[20000,"20 Mt"],[50000,"50 Mt"]].map(([v,l])=>`<button class="btn chip" data-y="${v}">${l}</button>`).join("")}</div>
+    <label>Burst</label><div class="seg" role="group" aria-label="Burst type"><button data-b="ground" aria-pressed="${ground(d)}">Ground burst (fallout)</button><button data-b="air" aria-pressed="${!ground(d)}">Airburst</button></div>
+    ${ground(d)?`<label for="ddr">Fallout drifted toward</label><select id="ddr">${DIRS.map(([n,a])=>`<option value="${a}"${(d.drift??90)===a?" selected":""}>${n}</option>`).join("")}</select>`:""}${ringsHtml}`
+    :`<label for="dc">Category</label><select id="dc">${opts}</select>`}
+    ${zone?`<label for="dop">Fill strength <span id="dopv">${Math.round((d.op??.4)*100)}%</span></label><input id="dop" type="range" min="5" max="95" step="5" value="${Math.round((d.op??.4)*100)}" style="padding:0">
+    <div class="row" style="margin:8px 0 0"><button class="btn" id="dfront">Bring to front</button><button class="btn" id="dback">Send to back</button></div>`:""}
     <label for="dl">Lore</label><textarea id="dl" maxlength="6000" placeholder="History, who holds it, what happened here, rumours…">${esc(d.lore||"")}</textarea>
     <div class="saved" id="sv"></div>
-    <div class="row">${named?`<button class="btn danger" id="ddel">Delete ${s.type}</button>`:""}<button class="btn" id="dclose">Close</button></div>`;
-  const save=()=>{const cur=selData()||{};const v={...cur,cat:$("#dc").value||null,lore:$("#dl").value};if(named)v.name=$("#dn").value.trim();
+    <div class="row">${named?`<button class="btn danger" id="ddel">Delete ${strike?"strike":s.type}</button>`:""}<button class="btn" id="dclose">Close</button></div>`;
+  const save=()=>{const cur=selData()||{};const v={...cur,lore:$("#dl").value};if($("#dc"))v.cat=$("#dc").value||null;if(named)v.name=$("#dn").value.trim();
     if(s.type==="region"){v.name=s.label;if(!v.cat&&!v.lore)put("regions",s.key,null);else put("regions",s.key,v)}else put(s.type+"s",s.id,v);
-    $("#sv").textContent="Saved";renderRegions();renderZones();renderPins();renderCats()};
-  const deb=()=>{clearTimeout(saveT);$("#sv").textContent="…";saveT=setTimeout(save,700)};
+    $("#sv").textContent="Saved";renderRegions();renderZones();renderStrikes();renderPins();renderCats()};
+  const deb=()=>{clearTimeout(saveT);$("#sv").textContent="…";flushSave=save;saveT=setTimeout(()=>{saveT=null;flushSave=null;save()},700)};
   $("#dl").addEventListener("input",deb); named&&$("#dn").addEventListener("input",deb);
   $("#dl").addEventListener("blur",()=>{if(saveT){clearTimeout(saveT);saveT=null;save()}});
-  $("#dc").addEventListener("change",save);
+  $("#dc")?.addEventListener("change",save);
+  if(strike){
+    const setY=kt=>{kt=Math.min(100000,Math.max(.01,kt));if(!isFinite(kt))return;lastYield=kt;if(saveT){clearTimeout(saveT);saveT=null;flushSave=null;save()}const cur=selData();if(!cur||cur.yield===kt)return;put("pins",s.id,{...cur,yield:kt});dosKey=null;renderStrikes();renderDos()};
+    $("#dy").addEventListener("change",()=>setY(parseFloat($("#dy").value)*+$("#du").value));
+    $("#du").addEventListener("change",()=>setY(parseFloat($("#dy").value)*+$("#du").value));
+    box.querySelectorAll(".chip").forEach(b=>b.onclick=()=>setY(+b.dataset.y));
+    const setF=(k,val)=>{if(saveT){clearTimeout(saveT);saveT=null;flushSave=null;save()}const cur=selData();if(!cur||cur[k]===val)return;if(k==="burst")lastBurst=val;put("pins",s.id,{...cur,[k]:val});dosKey=null;renderStrikes();renderDos()};
+    box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>setF("burst",b.dataset.b));
+    $("#ddr")?.addEventListener("change",()=>setF("drift",+$("#ddr").value));
+  }
+  if(zone){
+    $("#dop").addEventListener("input",()=>{$("#dopv").textContent=$("#dop").value+"%";gZones.selectAll("path").filter(z=>z.id===s.id).attr("fill-opacity",$("#dop").value/100)});
+    $("#dop").addEventListener("change",()=>{const cur=selData();put("zones",s.id,{...cur,op:$("#dop").value/100});renderZones()});
+    const zs=Object.values(S.zones).map(v=>v.z||0);
+    $("#dfront").onclick=()=>{const cur=selData();put("zones",s.id,{...cur,z:Math.max(0,...zs)+1});renderZones()};
+    $("#dback").onclick=()=>{const cur=selData();put("zones",s.id,{...cur,z:Math.min(0,...zs)-1});renderZones()};
+  }
   $("#dclose").onclick=()=>{S.sel=null;renderAll()};
   named&&($("#ddel").onclick=()=>ask(`Delete this ${s.type}${d.name?` “${d.name}”`:""}?`,()=>{put(s.type+"s",s.id,null);S.sel=null;renderAll()}));
 }
 function select(d){
-  if(!d){S.sel=null}else if(d.kind==="Zone")S.sel={type:"zone",id:d.id,key:d.key,kind:"Zone"};else if(d.kind==="Pin")S.sel={type:"pin",id:d.id,key:d.key,kind:"Pin"};
+  if(!d){S.sel=null}else if(d.kind==="Zone")S.sel={type:"zone",id:d.id,key:d.key,kind:"Zone"};else if(d.kind==="Pin"||d.kind==="Strike")S.sel={type:"pin",id:d.id,key:d.key,kind:d.kind};
   else S.sel={type:"region",key:d.key,kind:d.kind,label:d.label};
   dosKey=null; renderAll();
 }
@@ -464,6 +554,7 @@ const HINTS={select:"Drag to pan, scroll to zoom. Click anything to read or writ
   draw:"Press and drag to draw a shape freehand. Right-drag or Space+drag to pan.",
   zone:"Click to place corners, drag to pan. Double-click, Enter, or click the first point to close. Esc cancels.",
   pin:"Click to drop a pin, drag to pan. Name it in the dossier.",
+  strike:"Click a target to place a nuclear strike, drag to pan. Set its yield in the dossier.",
   erase:"Click or drag to clear paint; click a zone or pin to delete it. Right-drag or Space+drag to pan."};
 function setTool(t){if(!canEdit&&t!=="select")t="select";S.tool=t;draft=t==="zone"?draft:null;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("#hint").textContent=canEdit?HINTS[t]:"Drag to pan, scroll to zoom. Click anything to read its lore.";svg.style("cursor",t==="select"?"grab":"crosshair");renderDraft();renderZones()}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>setTool(b.dataset.t));
@@ -478,7 +569,7 @@ const zoom=d3.zoom().scaleExtent([1,150]).translateExtent([[-W*.25,-H*.25],[W*1.
   .on("zoom",e=>{root.attr("transform",e.transform);const k=e.transform.k;if(Math.abs(k-S.k)/S.k>.01){S.k=k;if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;renderScaled()})}})
   .on("end",()=>{renderScaled();renderMeshes()});
 let zRaf=0;
-function renderScaled(){renderPins();renderCities();renderEdit();renderDraft()}
+function renderScaled(){renderPins();renderStrikeMarks();renderCities();renderEdit();renderDraft()}
 svg.call(zoom).on("dblclick.zoom",null).on("contextmenu",e=>e.preventDefault());
 const fitBox=(b,pad=.9)=>{const dx=b[1][0]-b[0][0],dy=b[1][1]-b[0][1],s=Math.min(150,pad/Math.max(dx/W,dy/H));return d3.zoomIdentity.translate(W/2,H/2).scale(s).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2)};
 $("#zin").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.6);
@@ -487,7 +578,7 @@ $("#zfit").onclick=()=>svg.transition().duration(350).call(zoom.transform,d3.zoo
 $("#zus").onclick=()=>usBox&&svg.transition().duration(500).call(zoom.transform,fitBox(usBox));
 
 const pt=e=>d3.pointer(e,root.node());
-function hitAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return null;const g=el.closest&&el.closest("g.pn");return (g&&g.__data__)||el.__data__||null}
+function hitAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return null;const g=el.closest&&el.closest("g.pn,g.sk");return (g&&g.__data__)||el.__data__||null}
 function paintRegion(d){
   if(!d||!d.key||!["Country","State","County"].includes(d.kind))return;
   const cur=S.regions[d.key];
@@ -517,7 +608,7 @@ window.addEventListener("pointerup",e=>{if(!vdrag)return;const v=vdrag;vdrag=nul
 gEdit.on("dblclick",e=>{const d=e.target.__data__;if(!d||!e.target.classList.contains("vh")||!S.sel)return;e.stopPropagation();
   const z=S.zones[S.sel.id];if(!z||z.coords.length<=3)return;const c=z.coords.filter((_,j)=>j!==d.i);put("zones",S.sel.id,{...z,coords:c});renderZones()});
 
-let lasso=null, eatClick=false;
+let lasso=null, eatClick=false, lastYield=1000;
 /* Ramer–Douglas–Peucker: drop points closer than tol to the simplified line */
 function simplify(pts,tol){
   if(pts.length<4)return pts; const keep=new Uint8Array(pts.length); keep[0]=keep[pts.length-1]=1; const st=[[0,pts.length-1]];
@@ -532,7 +623,7 @@ svg.on("pointerdown",e=>{
   if(space||e.button||onHandle(e))return; const d=hitAt(e);
   if(S.tool==="draw"){lasso=[pt(e)];svg.node().setPointerCapture?.(e.pointerId);return}
   if(S.tool==="paint"||S.tool==="erase"){
-    if(S.tool==="erase"&&d&&(d.kind==="Zone"||d.kind==="Pin")){put(d.kind==="Zone"?"zones":"pins",d.id,null);renderAll();return}
+    if(S.tool==="erase"&&d&&(d.kind==="Zone"||d.kind==="Pin"||d.kind==="Strike")){put(d.kind==="Zone"?"zones":"pins",d.id,null);renderAll();return}
     if(S.tool==="paint"&&!catOf(S.cur))return;
     painting=true;stroke=[];paintRegion(d);svg.node().setPointerCapture?.(e.pointerId);
   }
@@ -543,8 +634,8 @@ svg.on("pointermove",e=>{
   if(vdrag)return;
   const d=hitAt(e), tip=$("#tip");
   if(d&&d.key&&S.tool!=="zone"&&S.tool!=="draw"){
-    const v=d.kind==="Pin"?S.pins[d.id]:d.kind==="Zone"?S.zones[d.id]:S.regions[d.key];const c=v&&catOf(v.cat);
-    tip.innerHTML=`<b>${esc(d.kind==="Pin"||d.kind==="Zone"?(v&&v.name)||"Unnamed "+d.kind.toLowerCase():d.label)}</b>${c?`<i><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</i>`:""}${v&&v.lore?`<p>${esc(v.lore)}</p>`:""}`;
+    const v=d.kind==="Pin"||d.kind==="Strike"?S.pins[d.id]:d.kind==="Zone"?S.zones[d.id]:S.regions[d.key];const c=v&&!isStrike(v)&&catOf(v.cat);
+    tip.innerHTML=`<b>${esc(d.kind==="Pin"||d.kind==="Zone"||d.kind==="Strike"?(v&&v.name)||"Unnamed "+d.kind.toLowerCase():d.label)}</b>${isStrike(v)?`<i>Nuclear strike · ${esc(fmtYield(v.yield||1000))} ${ground(v)?"ground burst":"airburst"} · ${YEARS_SINCE} years ago</i>`:""}${c?`<i><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</i>`:""}${v&&v.lore?`<p>${esc(v.lore)}</p>`:""}`;
     const r=$("#stage").getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;
     tip.style.display="block";if(x+270>r.width)x-=290;if(y+tip.offsetHeight>r.height)y-=tip.offsetHeight+24;tip.style.left=x+"px";tip.style.top=y+"px";
   }else tip.style.display="none";
@@ -556,6 +647,7 @@ window.addEventListener("pointerup",()=>{
 svg.on("click",e=>{
   if(space||onHandle(e)||eatClick)return; const d=hitAt(e);
   if(S.tool==="select"){select(d&&d.key?d:null);return}
+  if(S.tool==="strike"){const q=ll(pt(e));if(!q)return;const id=uid();put("pins",id,{kind:"strike",lon:q[0],lat:q[1],yield:lastYield,burst:lastBurst,drift:90,name:"",lore:""});setTool("select");S.sel={type:"pin",id,key:"p-"+id,kind:"Strike"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30);return}
   if(S.tool==="pin"){const q=ll(pt(e));if(!q)return;const id=uid();put("pins",id,{lon:q[0],lat:q[1],cat:catOf(S.cur)?S.cur:null,name:"",lore:""});setTool("select");S.sel={type:"pin",id,key:"p-"+id,kind:"Pin"};dosKey=null;renderAll();setTimeout(()=>$("#dn")?.focus(),30);return}
   if(S.tool==="zone"){const p=pt(e),q=ll(p);if(!q)return;draft=draft||[];if(draft.length>=3){const f=xy(draft[0][0],draft[0][1]);if(f&&Math.hypot(f[0]-p[0],f[1]-p[1])<8/S.k){closeDraft();return}}draft.push(q);renderDraft()}
 });
@@ -567,7 +659,7 @@ window.addEventListener("keydown",e=>{
   if(e.key===" "&&!space){space=true;svg.style("cursor","grab");e.preventDefault()}
   if(e.key==="Escape"){draft=null;lasso=null;renderDraft();$("#modal").classList.remove("open");$("#confirm").classList.remove("open")}
   if(e.key==="Enter"&&S.tool==="zone")closeDraft();
-  const m={v:"select",b:"paint",d:"draw",z:"zone",p:"pin",e:"erase"}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m);
+  const m={v:"select",b:"paint",d:"draw",z:"zone",p:"pin",n:"strike",e:"erase"}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m);
 });
 window.addEventListener("keyup",e=>{if(e.key===" "){space=false;setTool(S.tool)}});
 
